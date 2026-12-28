@@ -5,141 +5,191 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>월급 가계부</title>
 <style>
+/* ===== 기본 테마 (토스 스타일 참고: 회색 바탕 + 테두리 없는 흰 카드 + 큰 숫자) ===== */
 :root{
-  --bg:#f5f6f8; --card:#fff; --text:#1c1f24; --muted:#6b7280; --line:#e5e7eb;
-  --accent:#2f6fed; --accent-soft:#e8f0fe; --good:#14894a; --bad:#d23b3b; --input:#fff;
-  --grid:#e7e7e7; --axis:#c2c2c2;
+  --bg:#f2f4f6; --card:#ffffff; --text:#191f28; --sub:#4e5968; --muted:#8b95a1; --line:#e5e8eb;
+  --accent:#3182f6; --accent-soft:#e8f3ff; --on-accent:#fff; --good:#3182f6; --bad:#f04452; --input:#f2f4f6;
+  --grid:#eef0f3; --axis:#d1d6db; --radius:22px;
   /* 카테고리 색 (색맹 안전 순서로 고정) */
   --c-food:#257de0; --c-cafe:#f47230; --c-trans:#00b894; --c-shop:#f2a600; --c-life:#ee7fac;
   --c-med:#008a17; --c-fun:#6a4ce2; --c-trip:#ec4647; --c-etc:#9a9a9a;
 }
 @media (prefers-color-scheme: dark){
-  :root{ --bg:#121417; --card:#1c1f24; --text:#e8eaed; --muted:#9aa0a6; --line:#2d3239;
-    --accent:#6b9bff; --accent-soft:#1f2a40; --good:#4cc38a; --bad:#ff6b6b; --input:#15181c;
-    --grid:#30343a; --axis:#474d55;
+  :root{ --bg:#17171c; --card:#202027; --text:#ececee; --sub:#b0b0b8; --muted:#80808a; --line:#2c2c35;
+    --accent:#3485fa; --accent-soft:#1d2b45; --good:#4c94ff; --bad:#f25c6c; --input:#2c2c35;
+    --grid:#2a2a32; --axis:#3d3d48;
     --c-food:#338ced; --c-cafe:#e76624; --c-trans:#00a888; --c-shop:#d28e05; --c-life:#e24d8b;
     --c-med:#0aac23; --c-fun:#9887ef; --c-trip:#eb6263; --c-etc:#7d7d7d; }
 }
-:root{ --on-accent:#fff; --radius:14px; }
 
 /* ===== 테마: 핑크핑크 🎀 ===== */
 html[data-theme="pink"]{
-  --bg:#fff0f6; --card:#ffffff; --text:#5c2a41; --muted:#b0748f; --line:#f9d2e2;
-  --accent:#ec5f93; --accent-soft:#ffe3ee; --on-accent:#fff; --good:#2f9a6b; --bad:#d8365c; --input:#fffafc;
-  --grid:#fbe2ec; --axis:#f1bdd1; --radius:20px;
+  --bg:#fff0f6; --card:#ffffff; --text:#5c2a41; --sub:#8a4a66; --muted:#b0748f; --line:#f9d2e2;
+  --accent:#ec5f93; --accent-soft:#ffe3ee; --on-accent:#fff; --good:#e0447f; --bad:#d8365c; --input:#fff3f8;
+  --grid:#fbe2ec; --axis:#f1bdd1; --radius:26px;
 }
 @media (prefers-color-scheme: dark){
   html[data-theme="pink"]{
-    --bg:#26161e; --card:#321e28; --text:#ffe6f0; --muted:#d9a0b8; --line:#4d2e3d;
-    --accent:#ff8fbb; --accent-soft:#4b2336; --on-accent:#3a1024; --good:#72d6a3; --bad:#ff8099; --input:#2a1922;
+    --bg:#26161e; --card:#321e28; --text:#ffe6f0; --sub:#f0bfd3; --muted:#d9a0b8; --line:#4d2e3d;
+    --accent:#ff8fbb; --accent-soft:#4b2336; --on-accent:#3a1024; --good:#ff8fbb; --bad:#ff8099; --input:#3d2532;
     --grid:#45293a; --axis:#62405a;
   }
 }
 html[data-theme="pink"] body{
-  background-color:var(--bg);
   background-image:radial-gradient(circle, color-mix(in srgb, var(--accent) 14%, transparent) 2.5px, transparent 3px);
   background-size:26px 26px;
 }
 html[data-theme="pink"] .card{box-shadow:0 4px 14px color-mix(in srgb, var(--accent) 10%, transparent)}
-html[data-theme="pink"] h1{color:var(--accent)}
-html[data-theme="pink"] .monthnav .m{color:var(--accent)}
+html[data-theme="pink"] h1, html[data-theme="pink"] .monthnav .m{color:var(--accent)}
+
+/* ===== 기본 ===== */
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);
-  font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
-  font-size:15px;line-height:1.45;padding-bottom:130px}
-.wrap{max-width:720px;margin:0 auto;padding:16px}
-h1{font-size:20px;margin:4px 0 14px}
-h2{font-size:15px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 10px}
-.card{background:color-mix(in srgb, var(--card) var(--card-alpha,100%), transparent);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+  font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  font-size:16px;line-height:1.5;letter-spacing:-0.01em;padding-bottom:150px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:640px;margin:0 auto;padding:12px 16px}
+h1{font-size:22px;font-weight:700;margin:0}
+h2{font-size:18px;font-weight:700;margin:0 0 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 10px}
+h2 .muted{font-weight:400}
+.card{background:color-mix(in srgb, var(--card) var(--card-alpha,100%), transparent);border:0;border-radius:var(--radius);
+  padding:22px 20px;margin-bottom:12px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-input,select,button{font:inherit;color:var(--text)}
-input,select{background:var(--input);border:1px solid var(--line);border-radius:9px;padding:9px 10px;min-width:0}
-input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px}
-button{border:0;border-radius:9px;padding:9px 14px;cursor:pointer;background:var(--accent);color:var(--on-accent);font-weight:600}
-.titlebar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 14px}
-.titlebar h1{margin:0}
-.titlebar select{padding:6px 8px;font-size:14px}
-button:disabled{opacity:.6;cursor:default}
-button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:500}
-button.del{background:transparent;color:var(--muted);padding:4px 8px;font-size:18px;line-height:1}
-button.del:hover{color:var(--bad)}
-button.kakao{background:#FEE500;color:#191919}
-button.google{background:#fff;color:#1f1f1f;border:1px solid #dadce0}
-.grow{flex:1 1 140px}
-.amt{flex:1 1 120px;text-align:right}
-.list{list-style:none;margin:10px 0 0;padding:0}
-.list li{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
-.list .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.list .date{color:var(--muted);font-size:13px;width:44px;flex:none}
-.list .val{text-align:right;font-variant-numeric:tabular-nums}
-.list .sub{display:block;color:var(--muted);font-size:12px}
-.empty{color:var(--muted);font-size:14px;padding:10px 0 0}
-.total{display:flex;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-weight:600}
-.highlight{background:color-mix(in srgb, var(--accent-soft) var(--card-alpha,100%), transparent);border-color:transparent}
-/* 사용자 배경 */
-#bgLayer{position:fixed;inset:0;z-index:-1;background-position:center;pointer-events:none}
-#bgLayer::after{content:'';position:absolute;inset:0;background:var(--bg);opacity:var(--bg-dim,0)}
-html.custom-bg .card{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-/* 배경 사진 위에 바로 놓이는 글자는 반투명 알약 배경으로 가독성 확보 */
-html.custom-bg .titlebar h1, html.custom-bg .monthnav .m{
-  background:color-mix(in srgb, var(--card) var(--card-alpha,100%), transparent);
-  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:999px;padding:4px 14px}
-html.custom-bg .monthnav .m{flex:0 1 auto;margin:0 auto}
-.bgopts{display:grid;gap:12px;margin-top:12px}
-.bgopts label{display:flex;align-items:center;gap:10px;font-size:14px;flex-wrap:wrap}
-.bgopts label>span:first-child{width:84px;color:var(--muted)}
-.bgopts input[type=range]{flex:1;min-width:120px;padding:0;accent-color:var(--accent)}
-.bgopts input[type=color]{width:44px;height:34px;padding:2px}
-.bgprev{width:64px;height:64px;border-radius:10px;border:1px solid var(--line);background:center/cover no-repeat}
-.highlight .big{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
 .muted{color:var(--muted);font-size:13px}
 .neg{color:var(--bad)} .pos{color:var(--good)}
-.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:10px}
-.bar>div{height:100%;background:var(--accent);transition:width .3s}
-.monthnav{display:flex;align-items:center;gap:8px;margin-bottom:14px}
-.monthnav .m{font-size:18px;font-weight:700;flex:1;text-align:center}
-.monthnav button{background:var(--card);color:var(--text);border:1px solid var(--line);padding:6px 14px}
+[hidden]{display:none!important}
+
+/* 입력칸: 회색으로 채운 둥근 칸 (16px 글씨 → 아이폰에서 확대 안 됨) */
+input,select,button{font:inherit;color:var(--text);letter-spacing:inherit}
+input,select{background:var(--input);border:0;border-radius:14px;padding:13px 14px;min-width:0;font-size:16px}
+input::placeholder{color:var(--muted)}
+input:focus,select:focus{outline:none;box-shadow:inset 0 0 0 2px var(--accent)}
+select{cursor:pointer}
+.grow{flex:1 1 140px}
+.amt{flex:1 1 120px;text-align:right;font-weight:600}
+
+/* 버튼 */
+button{border:0;border-radius:14px;padding:13px 18px;cursor:pointer;background:var(--accent);color:var(--on-accent);
+  font-weight:600;transition:transform .08s, filter .15s}
+button:active{transform:scale(.97)}
+button:hover{filter:brightness(.97)}
+button:disabled{opacity:.5;cursor:default}
+button.ghost{background:var(--input);color:var(--sub);font-weight:500}
+button.del{background:transparent;color:var(--muted);padding:6px 8px;font-size:18px;line-height:1;border-radius:8px}
+button.del:hover{color:var(--bad);filter:none}
+button.chip{background:var(--accent-soft);color:var(--accent);padding:5px 12px;font-size:13px;border-radius:999px}
+button.kakao{background:#FEE500;color:#191919}
+button.google{background:#fff;color:#1f1f1f;box-shadow:inset 0 0 0 1px #dadce0}
+
+/* 상단 */
+.titlebar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 4px 6px}
+.iconbtn{position:relative;background:transparent;color:var(--text);font-size:22px;padding:6px 8px;line-height:1.2;border-radius:12px}
+.iconbtn:hover{background:color-mix(in srgb, var(--text) 6%, transparent);filter:none}
+.iconbtn.alert::after{content:'';position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:var(--bad)}
+.monthnav{display:flex;align-items:center;justify-content:center;gap:4px;margin:4px 0 14px}
+.monthnav .m{font-size:20px;font-weight:700;min-width:140px;text-align:center}
+.monthnav button{background:transparent;color:var(--sub);font-size:24px;padding:2px 14px;line-height:1.2}
+.monthnav button:hover{background:color-mix(in srgb, var(--text) 6%, transparent);filter:none}
+
+/* 목록 */
+.list{list-style:none;margin:8px 0 0;padding:0}
+.list li{display:flex;align-items:center;gap:10px;padding:12px 0}
+.list .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.list .date{color:var(--muted);font-size:13px;width:42px;flex:none}
+.list .val{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.list .sub{display:block;color:var(--muted);font-size:12px;font-weight:400}
+.empty{color:var(--muted);font-size:14px;padding:14px 0 4px;text-align:center}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;padding-top:16px;border-top:1px solid var(--line);
+  color:var(--sub);font-weight:500}
+.total span:last-child{color:var(--text);font-size:18px;font-weight:700}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+
+/* 핵심 숫자 카드 */
+.highlight .muted{font-size:15px;color:var(--sub)}
+.highlight .big{font-size:30px;font-weight:700;letter-spacing:-0.02em;margin:4px 0 2px}
+.bar{height:10px;background:var(--input);border-radius:99px;overflow:hidden;margin-top:14px}
+.bar>div{height:100%;background:var(--accent);border-radius:99px;transition:width .4s}
+
+/* 하단 고정: 최종 남은 돈 */
+.footer{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-radius:24px 24px 0 0;
+  box-shadow:0 -6px 24px rgba(0,0,0,.07)}
+.footer .wrap{padding:16px 20px calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.footer .lbl{font-size:14px;color:var(--sub)}
+.footer .big{font-size:28px;font-weight:700;letter-spacing:-0.02em;font-variant-numeric:tabular-nums}
+.footer select{padding:9px 12px;font-size:14px}
+.footer .others{font-size:12px;color:var(--muted);width:100%}
+
+/* 계정 */
 .account{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .account .who{flex:1;min-width:0}
 .account .who b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.account img{width:34px;height:34px;border-radius:50%;object-fit:cover}
+.account img{width:40px;height:40px;border-radius:50%;object-fit:cover}
 #syncStatus.err{color:var(--bad)}
-.footer{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);
-  box-shadow:0 -4px 16px rgba(0,0,0,.06)}
-.footer .wrap{padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.footer .lbl{font-size:13px;color:var(--muted)}
-.footer .big{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
-.footer .others{font-size:12px;color:var(--muted);width:100%}
-.rates{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
-.rates label{display:flex;align-items:center;gap:6px;font-size:13px}
-.rates input{width:100%;text-align:right;padding:6px 8px}
-details summary{cursor:pointer;font-weight:600}
-[hidden]{display:none!important}
-.dot{width:9px;height:9px;border-radius:50%;flex:none}
-button.chip{padding:3px 10px;font-size:13px;color:var(--text)}
+
+/* 설정: 아래에서 올라오는 시트 */
+dialog#settings{border:0;padding:0;background:var(--bg);color:var(--text);width:min(600px,calc(100% - 32px));
+  max-height:88vh;border-radius:26px;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+dialog#settings::backdrop{background:rgba(0,0,0,.45)}
+@media (max-width:640px){
+  dialog#settings{width:100%;max-width:100%;margin:auto 0 0;border-radius:26px 26px 0 0;max-height:92vh}
+}
+dialog#settings[open]{animation:sheetUp .22s ease-out}
+@keyframes sheetUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+dialog#settings .card{background:var(--card)}
+.sheethead{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;
+  padding:18px 20px 10px;background:var(--bg)}
+.sheethead h2{font-size:20px}
+.sheetbody{padding:6px 16px 24px}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.themes button{background:var(--input);color:var(--text);box-shadow:inset 0 0 0 2px transparent;padding:14px;text-align:left;font-weight:500}
+.themes button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent);font-weight:700}
+.themes .sw{display:flex;gap:4px;margin-bottom:8px}
+.themes .sw i{width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.rates{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:14px}
+.rates label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub);font-weight:600}
+.rates input{width:100%;text-align:right;padding:10px 12px;font-size:15px}
+
+/* 사용자 배경 */
+#bgLayer{position:fixed;inset:0;z-index:-1;background-position:center;pointer-events:none}
+#bgLayer::after{content:'';position:absolute;inset:0;background:var(--bg);opacity:var(--bg-dim,0)}
+html.custom-bg .card{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+/* 배경 사진 위에 바로 놓이는 글자는 반투명 알약 배경으로 가독성 확보 */
+html.custom-bg .titlebar h1, html.custom-bg .monthnav{
+  background:color-mix(in srgb, var(--card) var(--card-alpha,100%), transparent);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:999px;padding:4px 14px}
+html.custom-bg .monthnav{width:max-content;margin-left:auto;margin-right:auto;padding:2px 4px}
+.bgopts{display:grid;gap:14px}
+.bgopts label{display:flex;align-items:center;gap:10px;font-size:15px;flex-wrap:wrap}
+.bgopts label>span:first-child{width:88px;color:var(--sub)}
+.bgopts input[type=range]{flex:1;min-width:120px;padding:0;accent-color:var(--accent);background:transparent}
+.bgopts input[type=color]{width:48px;height:40px;padding:4px;cursor:pointer}
+.bgprev{width:64px;height:64px;border-radius:14px;background:center/cover no-repeat;box-shadow:0 0 0 1px var(--line)}
+
 /* 카테고리 막대 */
-.catrow{display:block;width:100%;background:transparent;color:var(--text);text-align:left;font-weight:400;padding:7px 0;border-radius:0}
-.catrow+.catrow{border-top:1px solid var(--line)}
-.catrow.dim{opacity:.4}
-.catline{display:flex;justify-content:space-between;gap:8px;font-size:14px}
-.catline .v{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.catrow{display:block;width:100%;background:transparent;color:var(--text);text-align:left;font-weight:400;padding:10px 0;border-radius:0}
+.catrow:hover{filter:none}
+.catrow:active{transform:none}
+.catrow.dim{opacity:.35}
+.catline{display:flex;justify-content:space-between;gap:8px;font-size:15px;font-weight:500}
+.catline .v{color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:400}
 .catrow.on .catline{font-weight:700}
-.cattrack{height:10px;margin-top:5px}
-.catbar{height:100%;border-radius:0 4px 4px 0;min-width:3px;transition:width .3s}
+.cattrack{height:8px;margin-top:8px;background:var(--input);border-radius:4px;overflow:hidden}
+.catbar{height:100%;border-radius:4px;min-width:4px;transition:width .4s}
+
 /* 6개월 추이 */
 .legend{display:flex;gap:12px;font-size:12px;color:var(--muted);font-weight:400}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 .legend i.ln{height:2px;width:14px;border-radius:0;background:var(--text);vertical-align:3px}
 .chartwrap{position:relative}
 .chartwrap svg{width:100%;height:auto;display:block;touch-action:manipulation}
 .chartwrap svg text{fill:var(--muted);font-size:12px;font-family:inherit}
 .chartwrap .hit{fill:transparent;cursor:pointer}
-.chartwrap .hit:hover{fill:var(--text);fill-opacity:.05}
-.tip{position:absolute;top:0;background:var(--card);border:1px solid var(--line);border-radius:9px;
-  padding:8px 10px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.12);pointer-events:none;white-space:nowrap;line-height:1.6}
+.chartwrap .hit:hover{fill:var(--text);fill-opacity:.04}
+.tip{position:absolute;top:0;background:var(--card);border-radius:14px;
+  padding:10px 12px;font-size:12px;box-shadow:0 6px 20px rgba(0,0,0,.14);pointer-events:none;white-space:nowrap;line-height:1.7}
 .tip b{font-size:13px}
-.tip span{font-variant-numeric:tabular-nums}
+.tip span{font-variant-numeric:tabular-nums;font-weight:600}
 </style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <script>
 // 화면이 깜빡이지 않게 저장된 테마를 가장 먼저 적용
 try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default') document.documentElement.dataset.theme = t; } catch(e){}
@@ -152,23 +202,8 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
 <div class="wrap">
   <div class="titlebar">
     <h1><span id="titleIcon">💰</span> 월급 가계부</h1>
-    <select id="themeSel" aria-label="테마 선택"></select>
+    <button type="button" class="iconbtn" id="openSettings" aria-label="설정">⚙️</button>
   </div>
-
-  <!-- 계정 / 동기화 -->
-  <section class="card">
-    <div class="account" id="loggedOut">
-      <div class="who"><b>로그인하면 폰·PC 어디서나 같은 가계부</b><span class="muted" id="authHint">로그인 없이도 이 기기에서는 쓸 수 있어요</span></div>
-      <button type="button" class="kakao" id="loginKakao">카카오 로그인</button>
-      <button type="button" class="google" id="loginGoogle">Google 로그인</button>
-    </div>
-    <div class="account" id="loggedIn" hidden>
-      <img id="avatar" alt="" hidden>
-      <div class="who"><b id="userName"></b><span class="muted" id="syncStatus"></span></div>
-      <button type="button" class="ghost" id="syncNow">지금 동기화</button>
-      <button type="button" class="ghost" id="logout">로그아웃</button>
-    </div>
-  </section>
 
   <div class="monthnav">
     <button id="prevM" aria-label="이전 달">‹</button>
@@ -178,7 +213,7 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
 
   <!-- 1. 월급 -->
   <section class="card">
-    <h2>① 이번 달 월급</h2>
+    <h2>이번 달 월급</h2>
     <div class="row">
       <input id="salaryAmt" class="amt" inputmode="decimal" placeholder="월급 금액">
       <select id="salaryCur" class="cur"></select>
@@ -188,7 +223,7 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
 
   <!-- 2. 고정비 -->
   <section class="card">
-    <h2>② 고정비 <span class="muted">적금 · 교통비 · 통신비 등</span></h2>
+    <h2>고정비 <span class="muted">적금 · 교통비 · 통신비 등</span></h2>
     <form class="row" id="fixedForm">
       <input id="fixedName" class="grow" placeholder="항목 (예: 적금)" required>
       <input id="fixedAmt" class="amt" inputmode="decimal" placeholder="금액" required>
@@ -208,7 +243,7 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
 
   <!-- 3. 지출 -->
   <section class="card">
-    <h2>③ 쓴 돈 <button type="button" class="ghost chip" id="filterChip" hidden></button></h2>
+    <h2>쓴 돈 <button type="button" class="ghost chip" id="filterChip" hidden></button></h2>
     <form class="row" id="expForm">
       <input id="expDate" type="date" style="flex:0 1 150px">
       <select id="expCat" style="flex:0 1 130px"></select>
@@ -225,13 +260,13 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
 
   <!-- 카테고리별 지출 -->
   <section class="card">
-    <h2>📊 카테고리별 지출 <span class="muted">누르면 그 항목만 보기</span></h2>
+    <h2>카테고리별 지출 <span class="muted">누르면 그 항목만 보기</span></h2>
     <div id="catChart"></div>
   </section>
 
   <!-- 최근 6개월 -->
   <section class="card">
-    <h2>📈 최근 6개월
+    <h2>최근 6개월
       <span class="legend"><span><i style="background:var(--accent)"></i>지출</span><span><i class="ln"></i>쓸 수 있는 돈</span></span>
     </h2>
     <div class="chartwrap">
@@ -241,23 +276,43 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
     <div class="muted" style="margin-top:4px">막대를 누르면 그 달로 이동해요</div>
   </section>
 
-  <!-- 환율 -->
+</div>
+
+<!-- ===================== 설정 ===================== -->
+<dialog id="settings" aria-labelledby="settingsTitle">
+  <div class="sheethead">
+    <h2 id="settingsTitle" style="margin:0;outline:none" tabindex="-1" autofocus>설정</h2>
+    <button type="button" class="del" id="closeSettings" aria-label="닫기">✕</button>
+  </div>
+  <div class="sheetbody">
+
+  <!-- 계정 / 동기화 -->
   <section class="card">
-    <details>
-      <summary>🌍 환율 설정 <span class="muted" id="rateInfo"></span></summary>
-      <div class="row" style="margin-top:10px">
-        <button type="button" id="fetchRates">최신 환율 불러오기</button>
-        <span class="muted">1 단위당 원화(₩) 기준 · 직접 수정 가능</span>
-      </div>
-      <div class="rates" id="rateGrid"></div>
-    </details>
+    <h2>계정</h2>
+    <div class="account" id="loggedOut">
+      <div class="who"><b>로그인하면 폰·PC 어디서나 같은 가계부</b><span class="muted" id="authHint">로그인 없이도 이 기기에서는 쓸 수 있어요</span></div>
+      <button type="button" class="kakao" id="loginKakao">카카오 로그인</button>
+      <button type="button" class="google" id="loginGoogle">Google 로그인</button>
+    </div>
+    <div class="account" id="loggedIn" hidden>
+      <img id="avatar" alt="" hidden>
+      <div class="who"><b id="userName"></b><span class="muted" id="syncStatus"></span></div>
+      <button type="button" class="ghost" id="syncNow">지금 동기화</button>
+      <button type="button" class="ghost" id="logout">로그아웃</button>
+    </div>
+  </section>
+
+  <!-- 테마 -->
+  <section class="card">
+    <h2>테마</h2>
+    <div class="themes" id="themeList"></div>
   </section>
 
   <!-- 배경 꾸미기 -->
   <section class="card">
-    <details>
-      <summary>🖼️ 배경 꾸미기</summary>
-      <div class="bgopts">
+    <h2>배경 꾸미기</h2>
+    <div>
+      <div class="bgopts" style="margin-top:0">
         <div class="row">
           <div class="bgprev" id="bgPrev" hidden></div>
           <button type="button" id="bgPick">사진 선택</button>
@@ -277,20 +332,33 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
         <div><button type="button" class="ghost" id="bgReset">배경 전부 초기화</button></div>
         <div class="muted">배경 설정은 이 기기에만 저장돼요. (사진은 클라우드에 올라가지 않아요)</div>
       </div>
-    </details>
+    </div>
   </section>
 
+  <!-- 환율 -->
   <section class="card">
-    <h2>백업</h2>
+    <h2>환율 <span class="muted" id="rateInfo"></span></h2>
     <div class="row">
-      <button type="button" class="ghost" id="copyPrev">지난달 월급·고정비 불러오기</button>
+      <button type="button" id="fetchRates">최신 환율 불러오기</button>
+      <span class="muted">1 단위당 원화(₩) 기준 · 직접 수정 가능</span>
+    </div>
+    <div class="rates" id="rateGrid"></div>
+  </section>
+
+  <!-- 데이터 -->
+  <section class="card">
+    <h2>데이터</h2>
+    <div class="row">
+      <button type="button" class="ghost" id="copyPrev">지난달 월급·고정비 다시 불러오기</button>
       <button type="button" class="ghost" id="exportBtn">데이터 내보내기</button>
       <button type="button" class="ghost" id="importBtn">데이터 가져오기</button>
       <input type="file" id="importFile" accept=".json,application/json" hidden>
     </div>
     <div class="muted" style="margin-top:8px" id="backupHint">데이터는 이 브라우저에 저장돼요. 로그인하면 클라우드에도 자동 저장돼요.</div>
   </section>
-</div>
+
+  </div>
+</dialog>
 
 <!-- 최종 남은 돈 (하단 고정) -->
 <div class="footer">
@@ -328,19 +396,34 @@ const QUICK_VIEW = ['USD','JPY','EUR'];
 
 // ===== 테마 (색은 CSS html[data-theme="..."] 에 정의, 새 테마는 여기와 CSS에 추가) =====
 const THEMES = {
-  default: { name:'🎨 기본',       icon:'💰' },
-  pink:    { name:'🎀 핑크핑크',   icon:'🎀' },
+  default: { name:'기본',     icon:'💰', sw:['#f5f6f8','#2f6fed','#1c1f24'] },
+  pink:    { name:'핑크핑크', icon:'🎀', sw:['#fff0f6','#ec5f93','#5c2a41'] },
 };
 function applyTheme(t){
   if (!THEMES[t]) t = 'default';
   if (t === 'default') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
   document.getElementById('titleIcon').textContent = THEMES[t].icon;
-  document.getElementById('themeSel').value = t;
+  document.querySelectorAll('#themeList button').forEach(b => b.setAttribute('aria-pressed', b.dataset.theme === t));
   try { localStorage.setItem('gagyebu-theme', t); } catch(e){}
+  try { applyBg(); } catch(e){}   // 색 선택기 기본값 갱신 (첫 실행 땐 아직 준비 전이라 건너뜀)
 }
-for (const [id, th] of Object.entries(THEMES)) document.getElementById('themeSel').add(new Option(th.name, id));
-document.getElementById('themeSel').onchange = e => applyTheme(e.target.value);
+for (const [id, th] of Object.entries(THEMES)){
+  const b = document.createElement('button'); b.type = 'button'; b.dataset.theme = id;
+  const sw = document.createElement('div'); sw.className = 'sw';
+  for (const c of th.sw){ const i = document.createElement('i'); i.style.background = c; sw.append(i); }
+  b.append(sw, `${th.icon} ${th.name}`);
+  b.onclick = () => applyTheme(id);
+  document.getElementById('themeList').append(b);
+}
 try { applyTheme(localStorage.getItem('gagyebu-theme') || 'default'); } catch(e){ applyTheme('default'); }
+
+// ===== 설정 창 열기/닫기 =====
+{
+  const dlg = document.getElementById('settings');
+  document.getElementById('openSettings').onclick = () => dlg.showModal();
+  document.getElementById('closeSettings').onclick = () => dlg.close();
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });   // 바깥 어두운 곳 누르면 닫기
+}
 
 // ===== 사용자 배경 (이 기기에만 저장) =====
 const BG_KEY = 'gagyebu-bg';
@@ -406,7 +489,6 @@ async function shrinkImage(file){
   g('bgColor').oninput = e => { bg.color = e.target.value; saveBg(); applyBg(); };
   g('bgColorReset').onclick = () => { bg.color = null; saveBg(); applyBg(); };
   g('bgReset').onclick = () => { if (!confirm('배경 설정을 모두 처음으로 되돌릴까요?')) return; bg = {...BG_DEFAULT}; saveBg(); applyBg(); };
-  g('themeSel').addEventListener('change', applyBg);   // 테마 바꾸면 색 선택기 기본값도 갱신
 }
 applyBg();
 
@@ -737,7 +819,10 @@ $('importFile').onchange = async e => {
 // ===================================================================
 let sb = null, user = null, pushTimer = null, syncing = false, pending = false;
 
-function setSync(text, isErr){ const s=$('syncStatus'); s.textContent=text; s.classList.toggle('err', !!isErr); }
+function setSync(text, isErr){
+  const s=$('syncStatus'); s.textContent=text; s.classList.toggle('err', !!isErr);
+  $('openSettings').classList.toggle('alert', !!isErr);   // 동기화 실패 시 ⚙️ 버튼에 빨간 점
+}
 
 function mergeStates(local, remote){
   const out = {...local, months:{...local.months}};
