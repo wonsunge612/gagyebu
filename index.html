@@ -321,6 +321,29 @@ html.custom-bg .period{background:var(--card);border-radius:999px;padding:2px 12
 .reclist li:first-child{border-top:0}
 .reclist .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .reclist .val{font-weight:600;font-variant-numeric:tabular-nums}
+/* ===== 첫 화면 (요약 → 메뉴 → 지출) ===== */
+.hero .muted{font-size:15px;color:var(--sub)}
+.hero #afterFixedOthers{font-size:13px;color:var(--muted)}
+.hero .big{font-size:32px;font-weight:700;letter-spacing:-0.02em;margin:2px 0 0;font-variant-numeric:tabular-nums}
+.hero .bar{margin-top:16px}
+.herometa{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:13px;color:var(--sub)}
+.herometa span:last-child{font-variant-numeric:tabular-nums}
+.linkrows{margin-top:14px;border-top:1px solid var(--line);padding-top:4px}
+.linkrow{display:flex;align-items:center;gap:12px;width:100%;background:transparent;color:var(--text);text-align:left;font-weight:500;padding:12px 0;border-radius:0}
+.linkrow:active{transform:none;opacity:.7}
+.linkrow:hover{filter:none}
+.linkrow .t{flex:1;min-width:0;font-size:15px}
+.linkrow .t small{display:block;font-size:13px;color:var(--muted);font-weight:400;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.linkrow b{font-weight:600;font-variant-numeric:tabular-nums}
+.linkrow b.need{color:var(--accent)}
+.linkrow .chev{flex:none;color:var(--muted)}
+.linkrow .ic{flex:none;width:40px;height:40px;border-radius:13px;background:var(--input);display:grid;place-items:center;font-size:20px}
+.menu{padding-top:8px;padding-bottom:8px}
+.menu .linkrow{padding:10px 0}
+.h2tools{display:flex;align-items:center;gap:4px;margin:-8px -8px -8px 0}
+.list li.dayhead{display:flex;justify-content:space-between;padding:16px 0 4px;font-size:13px;color:var(--muted);font-weight:600}
+.list li.dayhead:first-child{padding-top:4px}
+.list li.dayhead span:last-child{font-variant-numeric:tabular-nums;font-weight:500}
 /* 자주 쓰는 지출 */
 .quick{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:-4px 0 0;padding-bottom:2px}
 .quick::-webkit-scrollbar{display:none}
@@ -416,78 +439,126 @@ try { if (localStorage.getItem('gagyebu-lock')) document.documentElement.classLi
   </div>
   <div class="period" id="periodLabel" hidden></div>
 
-  <!-- 1. 월급 -->
-  <section class="card">
-    <h2>이번 달 수입 <span class="muted">월급 · 부수입 · 용돈</span></h2>
-    <div class="fieldlbl" style="margin-bottom:6px">월급</div>
-    <div class="row">
-      <input id="salaryAmt" class="amt" inputmode="decimal" placeholder="받을 금액" aria-label="월급">
-      <select id="salaryCur" class="cur" aria-label="월급 통화"></select>
-    </div>
-    <div class="muted" id="salaryConv" style="margin-top:6px"></div>
-    <ul class="list" id="incomeList"></ul>
-    <button type="button" class="addrow" data-open="incomeSheet" style="margin-top:8px">＋ 다른 수입 추가</button>
-    <div class="total" id="incomeTotalRow" hidden><span>수입 합계</span><span id="incomeTotal"></span></div>
-  </section>
-
-  <!-- 2. 고정비 -->
-  <section class="card">
-    <h2>고정 지출 <span class="muted">적금 · 교통비 · 통신비 등</span></h2>
-    <button type="button" class="addrow" data-open="fixedSheet">＋ 고정 지출 추가</button>
-    <ul class="list" id="fixedList"></ul>
-    <div class="total"><span>고정 지출 합계</span><span id="fixedTotal"></span></div>
-  </section>
-
-  <!-- 고정비 차감 후 -->
-  <section class="card highlight">
-    <div class="muted">이번 달 예산 · 수입에서 고정 지출을 뺀 돈</div>
+  <!-- 1. 요약: 이번 달 예산 + 쓴 돈 + 수입/고정 지출 (누르면 자세히) -->
+  <section class="card hero">
+    <div class="muted">이번 달 예산</div>
     <div class="big" id="afterFixed"></div>
     <div class="muted" id="afterFixedOthers"></div>
+    <div class="bar"><div id="spendBar" style="width:0"></div></div>
+    <div class="herometa"><span id="spendPct"></span><span id="spendAmt"></span></div>
+    <div class="linkrows">
+      <button type="button" class="linkrow" data-open="incomeListSheet">
+        <span class="t">수입</span><b id="incomeSum"></b>
+        <svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button type="button" class="linkrow" data-open="fixedListSheet">
+        <span class="t">고정 지출</span><b id="fixedSum"></b>
+        <svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
   </section>
 
-  <!-- 3. 지출 -->
+  <!-- 2. 분석 · 저축 목표 (누르면 열림) -->
+  <section class="card menu">
+    <button type="button" class="linkrow" data-open="analysisSheet">
+      <span class="ic">📊</span><span class="t">분석<small id="analysisHint">카테고리 · 리포트 · 6개월 추이</small></span>
+      <svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <button type="button" class="linkrow" data-open="goalsSheet">
+      <span class="ic">🎯</span><span class="t">저축 목표<small id="goalHint"></small></span>
+      <svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </section>
+
+  <!-- 3. 지출 (날짜별) -->
   <section class="card">
-    <h2>지출 <button type="button" class="ghost chip" id="filterChip" hidden></button></h2>
-    <button type="button" class="addrow" data-open="expSheet">＋ 지출 추가</button>
-    <input type="search" id="expSearch" class="search" placeholder="지출 검색 (내용·메모·카테고리)" aria-label="지출 검색" autocomplete="off">
+    <h2>지출
+      <span class="h2tools">
+        <button type="button" class="ghost chip" id="filterChip" hidden></button>
+        <button type="button" class="iconbtn" id="searchToggle" aria-label="지출 검색" aria-expanded="false" title="검색">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        </button>
+      </span>
+    </h2>
+    <input type="search" id="expSearch" class="search" placeholder="내용 · 메모 · 카테고리로 찾기" aria-label="지출 검색" autocomplete="off" hidden>
     <div class="searchinfo" id="searchInfo" hidden></div>
+    <button type="button" class="addrow" data-open="expSheet" style="margin-top:4px">＋ 지출 추가</button>
     <ul class="list" id="expList"></ul>
     <div class="total"><span>지출 합계</span><span id="expTotal"></span></div>
-    <div class="bar"><div id="spendBar" style="width:0"></div></div>
-    <div class="muted" id="spendPct" style="margin-top:4px"></div>
-  </section>
-
-  <!-- 카테고리별 지출 -->
-  <section class="card">
-    <h2>카테고리별 지출 <button type="button" class="chip" data-open="catBudgetSheet">예산 설정</button></h2>
-    <div id="catChart"></div>
-    <div class="muted" style="margin-top:6px">누르면 그 항목만 볼 수 있어요</div>
-  </section>
-
-  <!-- 월간 리포트 -->
-  <section class="card" id="reportCard" hidden>
-    <h2>이번 달 리포트 <span class="muted" id="reportSub"></span></h2>
-    <ul class="report" id="reportList"></ul>
-  </section>
-
-  <!-- 저축 목표 -->
-  <section class="card">
-    <h2>저축 목표 <button type="button" class="chip" data-open="goalSheet">+ 목표</button></h2>
-    <div id="goalList"></div>
-  </section>
-
-  <!-- 최근 6개월 -->
-  <section class="card">
-    <h2>최근 6개월
-      <span class="legend"><span><i style="background:var(--accent)"></i>지출</span><span><i class="ln"></i>예산</span></span>
-    </h2>
-    <div class="chartwrap">
-      <svg id="trend" viewBox="0 0 600 210" role="img" aria-label="최근 6개월 지출과 예산"></svg>
-      <div class="tip" id="trendTip" hidden></div>
-    </div>
-    <div class="muted" style="margin-top:4px">막대를 누르면 그 달로 이동해요</div>
   </section>
 </div><!-- /viewBudget -->
+
+<!-- ===== 요약에서 눌러 여는 창들 ===== -->
+<dialog id="incomeListSheet" class="sheet" aria-labelledby="incomeListTitle">
+  <div class="sheetclose"><button type="button" class="iconbtn" data-close aria-label="닫기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sheethead"><h2 id="incomeListTitle">이번 달 수입</h2></div>
+  <div class="sheetbody">
+    <section class="card">
+      <div class="fieldlbl" style="margin-bottom:6px">월급</div>
+      <div class="row">
+        <input id="salaryAmt" class="amt" inputmode="decimal" placeholder="받을 금액" aria-label="월급">
+        <select id="salaryCur" class="cur" aria-label="월급 통화"></select>
+      </div>
+      <div class="muted" id="salaryConv" style="margin-top:6px"></div>
+      <div class="fieldlbl" style="margin:16px 0 0">다른 수입 <span class="muted">부수입 · 용돈 · 상여금</span></div>
+      <ul class="list" id="incomeList"></ul>
+      <button type="button" class="addrow" data-open="incomeSheet" style="margin-top:8px">＋ 다른 수입 추가</button>
+      <div class="total"><span>수입 합계</span><span id="incomeTotal"></span></div>
+    </section>
+    <div class="muted" style="padding:0 6px">수입과 고정 지출은 다음 달로 자동으로 넘어가요</div>
+  </div>
+</dialog>
+
+<dialog id="fixedListSheet" class="sheet" aria-labelledby="fixedListTitle">
+  <div class="sheetclose"><button type="button" class="iconbtn" data-close aria-label="닫기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sheethead"><h2 id="fixedListTitle">고정 지출</h2></div>
+  <div class="sheetbody">
+    <section class="card">
+      <div class="muted" style="margin-bottom:12px">적금 · 교통비 · 통신비처럼 매달 나가는 돈</div>
+      <button type="button" class="addrow" data-open="fixedSheet">＋ 고정 지출 추가</button>
+      <ul class="list" id="fixedList"></ul>
+      <div class="total"><span>고정 지출 합계</span><span id="fixedTotal"></span></div>
+    </section>
+  </div>
+</dialog>
+
+<dialog id="analysisSheet" class="sheet" aria-labelledby="analysisTitle">
+  <div class="sheetclose"><button type="button" class="iconbtn" data-close aria-label="닫기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sheethead"><h2 id="analysisTitle">분석 <span class="muted" id="analysisMonth" style="font-size:15px"></span></h2></div>
+  <div class="sheetbody">
+    <section class="card">
+      <h2>카테고리별 지출 <button type="button" class="chip" data-open="catBudgetSheet">예산 설정</button></h2>
+      <div id="catChart"></div>
+      <div class="muted" style="margin-top:6px">누르면 그 카테고리 지출만 볼 수 있어요</div>
+    </section>
+    <section class="card" id="reportCard" hidden>
+      <h2>이번 달 리포트 <span class="muted" id="reportSub"></span></h2>
+      <ul class="report" id="reportList"></ul>
+    </section>
+    <section class="card">
+      <h2>최근 6개월
+        <span class="legend"><span><i style="background:var(--accent)"></i>지출</span><span><i class="ln"></i>예산</span></span>
+      </h2>
+      <div class="chartwrap">
+        <svg id="trend" viewBox="0 0 600 210" role="img" aria-label="최근 6개월 지출과 예산"></svg>
+        <div class="tip" id="trendTip" hidden></div>
+      </div>
+      <div class="muted" style="margin-top:4px">막대를 누르면 그 달로 이동해요</div>
+    </section>
+  </div>
+</dialog>
+
+<dialog id="goalsSheet" class="sheet" aria-labelledby="goalsTitle">
+  <div class="sheetclose"><button type="button" class="iconbtn" data-close aria-label="닫기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sheethead"><h2 id="goalsTitle">저축 목표</h2></div>
+  <div class="sheetbody">
+    <section class="card">
+      <div id="goalList"></div>
+      <button type="button" class="addrow" data-open="goalSheet" style="margin-top:10px">＋ 새 목표</button>
+    </section>
+    <div class="muted" style="padding:0 6px">목표를 누르면 모은 돈을 더하거나 고칠 수 있어요</div>
+  </div>
+</dialog>
 
 <!-- ===================== 엔빵 ===================== -->
 <div id="viewSplit" hidden>
@@ -1118,13 +1189,27 @@ function renderList(ul, items, kind, wide, emptyMsg){
   ul.replaceChildren();
   const withDate = kind === 'exp';
   if (!items.length){ const li=document.createElement('div'); li.className='empty'; li.textContent=emptyMsg || '아직 항목이 없어요'; ul.append(li); return; }
+  // 이번 달 지출은 날짜별로 묶어서 (오늘 / 어제 / 12월 27일 토)
+  const grouped = withDate && !wide;
+  const t = todayStr(), yd = dstr(new Date(Date.now() - 864e5));
+  const dayLabel = s => { if (!s) return '날짜 없음'; if (s === t) return '오늘'; if (s === yd) return '어제';
+    const d = new Date(+s.slice(0,4), +s.slice(5,7)-1, +s.slice(8)); return `${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`; };
+  let lastDay = null;
   for (const it of items){
+    if (grouped && (it.date || '') !== lastDay){
+      lastDay = it.date || '';
+      const h = document.createElement('li'); h.className = 'dayhead';
+      const a = document.createElement('span'); a.textContent = dayLabel(lastDay);
+      const b2 = document.createElement('span');
+      b2.textContent = fmt(items.filter(x => (x.date || '') === lastDay).reduce((s,x) => s + toKRW(x.amount, x.cur), 0), 'KRW');
+      h.append(a, b2); ul.append(h);
+    }
     const li = document.createElement('li');
     li.className = 'tap'; li.tabIndex = 0; li.setAttribute('role', 'button');
     li.setAttribute('aria-label', `${it.name} 수정`);
     li.onclick = () => kind === 'exp' ? openExpEdit(it.id) : kind === 'income' ? openIncomeEdit(it.id) : openFixedEdit(it.id);
     li.onkeydown = e => { if (e.key === 'Enter' && e.target === li) li.onclick(); };
-    if (withDate){
+    if (withDate && wide){
       const d=document.createElement('span'); d.className='date' + (wide ? ' wide' : '');
       d.textContent = !it.date ? '' : wide ? `${it.date.slice(2,4)}.${it.date.slice(5,7)}.${it.date.slice(8)}` : it.date.slice(5).replace('-','/');
       li.append(d);
@@ -1160,17 +1245,20 @@ function render(){
   const salaryOnly = toKRW(m.salary.amount, m.salary.cur);
   $('salaryConv').textContent = m.salary.cur !== 'KRW' && m.salary.amount ? '≈ '+fmt(salaryOnly,'KRW') : '';
   const incs = m.incomes || [];
-  $('incomeList').hidden = !incs.length;
-  if (incs.length) renderList($('incomeList'), incs, 'income');
+  renderList($('incomeList'), incs, 'income', false, '다른 수입이 없어요');
   const salaryKRW = incomeKRWOf(m);
-  $('incomeTotalRow').hidden = !incs.length;
   $('incomeTotal').textContent = fmt(salaryKRW, 'KRW');
 
-  renderList($('fixedList'), m.fixed, 'fixed');
+  renderList($('fixedList'), m.fixed, 'fixed', false, '고정 지출이 없어요');
   const fixedKRW = m.fixed.reduce((s,x)=>s+toKRW(x.amount,x.cur),0);
   $('fixedTotal').textContent = fmt(fixedKRW,'KRW');
 
   const v = state.viewCur || 'KRW';
+  // 요약 카드의 수입 / 고정 지출 한 줄
+  $('incomeSum').textContent = salaryKRW ? fmt(fromKRW(salaryKRW, v), v) : '입력해 주세요';
+  $('incomeSum').className = salaryKRW ? '' : 'need';
+  $('fixedSum').textContent = fmt(fromKRW(fixedKRW, v), v);
+  $('analysisMonth').textContent = `${Number(mm)}월`;
   const afterFixed = salaryKRW - fixedKRW;
   $('afterFixed').textContent = fmt(fromKRW(afterFixed,v),v);
   $('afterFixed').className = 'big' + (afterFixed<0?' neg':'');
@@ -1201,7 +1289,8 @@ function render(){
   const pct = afterFixed>0 ? Math.min(100, expKRW/afterFixed*100) : (expKRW>0?100:0);
   $('spendBar').style.width = pct+'%';
   $('spendBar').style.background = pct>=90 ? 'var(--bad)' : 'var(--accent)';
-  $('spendPct').textContent = afterFixed>0 ? `예산의 ${(expKRW/afterFixed*100).toFixed(0)}% 썼어요` : '';
+  $('spendPct').textContent = `${fmt(fromKRW(expKRW, v), v)} 썼어요`;
+  $('spendAmt').textContent = afterFixed>0 ? `예산의 ${(expKRW/afterFixed*100).toFixed(0)}%` : '';
 
   const left = afterFixed - expKRW;
   $('viewCur').value = v;
@@ -1213,6 +1302,15 @@ function render(){
   renderCatChart(m, v);
   renderReport(m, v);
   renderGoals(v);
+  {
+    const g = state.settings.goals || [];
+    $('goalHint').textContent = !g.length ? '모으고 싶은 목표를 만들어 보세요'
+      : g.length === 1 ? `${g[0].name} ${Math.min(100, g[0].target ? g[0].saved / g[0].target * 100 : 0).toFixed(0)}%`
+      : `목표 ${g.length}개 · 달성 ${g.filter(x => x.saved >= x.target).length}개`;
+    const sums = {}; for (const e of m.expenses){ const id = catOf(e.cat).id; sums[id] = (sums[id] || 0) + toKRW(e.amount, e.cur); }
+    const top = Object.entries(sums).sort((a,b) => b[1] - a[1])[0];
+    $('analysisHint').textContent = top ? `${catOf(top[0]).emoji} ${catOf(top[0]).name}에 가장 많이 썼어요` : '카테고리 · 리포트 · 6개월 추이';
+  }
   renderTrend(v);
   renderRates();
   renderSettingsBox();
@@ -1336,6 +1434,16 @@ function renderSettingsBox(){
   }
 }
 
+// 분석에서 카테고리를 누르면 → 창을 닫고 첫 화면 지출 목록을 그 카테고리만 보여줌
+function pickCat(id){
+  catFilter = catFilter === id ? null : id;
+  if (catFilter){
+    $('analysisSheet').close();
+    $('expSearch').value = ''; $('expSearch').hidden = true; $('searchToggle').setAttribute('aria-expanded', 'false');
+    render();
+    setTimeout(() => $('expList').closest('.card').scrollIntoView({ behavior:'smooth', block:'start' }), 50);
+  } else render();
+}
 // ===== 카테고리별 지출 (가로 막대, 큰 순서) =====
 function renderCatChart(m, v){
   const box = $('catChart'); box.replaceChildren();
@@ -1353,7 +1461,7 @@ function renderCatChart(m, v){
       const r = document.createElement('button'); r.type = 'button';
       r.className = 'catrow' + (catFilter===c.id ? ' on' : '') + (catFilter && catFilter!==c.id ? ' dim' : '');
       r.setAttribute('aria-pressed', catFilter===c.id);
-      r.onclick = () => { catFilter = catFilter===c.id ? null : c.id; render(); };
+      r.onclick = () => pickCat(c.id);
       const p = spent / bud * 100;
       const line = document.createElement('div'); line.className = 'catline';
       const nm = document.createElement('span'); nm.textContent = `${c.emoji} ${c.name}`;
@@ -1370,7 +1478,7 @@ function renderCatChart(m, v){
     const r = document.createElement('button'); r.type = 'button';
     r.className = 'catrow' + (catFilter===c.id ? ' on' : '') + (catFilter && catFilter!==c.id ? ' dim' : '');
     r.setAttribute('aria-pressed', catFilter===c.id);
-    r.onclick = () => { catFilter = catFilter===c.id ? null : c.id; render(); };
+    r.onclick = () => pickCat(c.id);
     const line = document.createElement('div'); line.className = 'catline';
     const nm = document.createElement('span'); nm.textContent = `${c.emoji} ${c.name}`;
     const val = document.createElement('span'); val.className = 'v';
@@ -1487,6 +1595,12 @@ document.querySelectorAll('.amt').forEach(inp => inp.addEventListener('blur', ()
 }));
 
 $('expSearch').addEventListener('input', render);
+// 돋보기를 누르면 검색창 열기 / 닫기
+$('searchToggle').onclick = () => {
+  const open = $('expSearch').hidden;
+  $('expSearch').hidden = !open; $('searchToggle').setAttribute('aria-expanded', open);
+  if (open) $('expSearch').focus(); else { $('expSearch').value = ''; render(); }
+};
 
 // ----- 고정 지출: 추가 / 수정 -----
 let editFixed = null;
