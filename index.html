@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>월급 가계부</title>
+<!-- 홈 화면에 추가(웹앱)용 -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="가계부">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f2f4f6">
 <style>
 /* ===== 기본 테마 (토스 스타일 참고: 회색 바탕 + 테두리 없는 흰 카드 + 큰 숫자) ===== */
 :root{
@@ -82,12 +91,13 @@ button.google{background:#fff;color:#1f1f1f;box-shadow:inset 0 0 0 1px #dadce0}
 
 /* 상단 */
 .titlebar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 4px 6px}
-.iconbtn{position:relative;background:transparent;color:var(--text);font-size:22px;padding:6px 8px;line-height:1.2;border-radius:12px}
+.iconbtn{position:relative;display:grid;place-items:center;background:transparent;color:var(--sub);padding:8px;border-radius:12px}
+.iconbtn svg{display:block}
 .iconbtn:hover{background:color-mix(in srgb, var(--text) 6%, transparent);filter:none}
 .iconbtn.alert::after{content:'';position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:var(--bad)}
 .monthnav{display:flex;align-items:center;justify-content:center;gap:4px;margin:4px 0 14px}
 .monthnav .m{font-size:20px;font-weight:700;min-width:140px;text-align:center}
-.monthnav button{background:transparent;color:var(--sub);font-size:24px;padding:2px 14px;line-height:1.2}
+.monthnav button{background:transparent;color:var(--sub);padding:8px}
 .monthnav button:hover{background:color-mix(in srgb, var(--text) 6%, transparent);filter:none}
 
 /* 목록 */
@@ -117,10 +127,22 @@ button.google{background:#fff;color:#1f1f1f;box-shadow:inset 0 0 0 1px #dadce0}
 .footer .big{font-size:28px;font-weight:700;letter-spacing:-0.02em;font-variant-numeric:tabular-nums}
 .footer select{padding:9px 12px;font-size:14px}
 .footer .others{font-size:12px;color:var(--muted);width:100%}
+/* 작은 폰: 하단 영역을 낮게, 통화 선택칸은 좁게 */
+@media (max-width:480px){
+  .footer .wrap{flex-wrap:nowrap;padding-top:12px;gap:8px}
+  .footer .wrap .others{display:none}
+  .footer .big{font-size:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .footer label{flex:none}
+  .footer select{width:118px}
+  .hide-sm{display:none}
+  body{padding-bottom:110px}
+  select.cur{flex:0 1 128px;width:128px}
+  .card{padding:20px 18px}
+}
 
 /* 계정 */
 .account{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.account .who{flex:1;min-width:0}
+.account .who{flex:1 1 220px;min-width:0}   /* 좁으면 버튼이 아래 줄로 내려감 */
 .account .who b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .account img{width:40px;height:40px;border-radius:50%;object-fit:cover}
 #syncStatus.err{color:var(--bad)}
@@ -129,9 +151,19 @@ button.google{background:#fff;color:#1f1f1f;box-shadow:inset 0 0 0 1px #dadce0}
 dialog#settings{border:0;padding:0;background:var(--bg);color:var(--text);width:min(600px,calc(100% - 32px));
   max-height:88vh;border-radius:26px;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.25)}
 dialog#settings::backdrop{background:rgba(0,0,0,.45)}
+/* 모바일: 화면 아래에 붙는 시트.
+   vh는 주소창이 숨겨진 '최대 높이' 기준이라 실제 보이는 화면보다 커서 윗부분이 잘림 → dvh(실제 보이는 높이) 사용 */
 @media (max-width:640px){
-  dialog#settings{width:100%;max-width:100%;margin:auto 0 0;border-radius:26px 26px 0 0;max-height:92vh}
+  dialog#settings{position:fixed;inset:auto 0 0 0;margin:0;width:100%;max-width:100%;
+    border-radius:26px 26px 0 0;
+    max-height:calc(100vh - 64px);            /* dvh 미지원 브라우저용 */
+    max-height:calc(100dvh - 24px);
+    padding-bottom:env(safe-area-inset-bottom)}
 }
+dialog#settings{overscroll-behavior:contain;scrollbar-width:none}      /* 스크롤은 되지만 막대는 숨김 */
+dialog#settings::-webkit-scrollbar{display:none}
+/* 설정이 열려 있는 동안 뒤 화면은 스크롤 안 되게 → 페이지 스크롤바도 사라짐 */
+html:has(dialog#settings[open]){overflow:hidden}
 dialog#settings[open]{animation:sheetUp .22s ease-out}
 @keyframes sheetUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
 dialog#settings .card{background:var(--card)}
@@ -201,14 +233,19 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
 <div id="bgLayer" hidden></div>
 <div class="wrap">
   <div class="titlebar">
-    <h1><span id="titleIcon">💰</span> 월급 가계부</h1>
-    <button type="button" class="iconbtn" id="openSettings" aria-label="설정">⚙️</button>
+    <h1>월급 가계부</h1>
+    <button type="button" class="iconbtn" id="openSettings" aria-label="설정" title="설정">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </button>
   </div>
 
   <div class="monthnav">
-    <button id="prevM" aria-label="이전 달">‹</button>
+    <button id="prevM" class="iconbtn" aria-label="이전 달"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="m" id="monthLabel"></div>
-    <button id="nextM" aria-label="다음 달">›</button>
+    <button id="nextM" class="iconbtn" aria-label="다음 달"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
 
   <!-- 1. 월급 -->
@@ -282,7 +319,9 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
 <dialog id="settings" aria-labelledby="settingsTitle">
   <div class="sheethead">
     <h2 id="settingsTitle" style="margin:0;outline:none" tabindex="-1" autofocus>설정</h2>
-    <button type="button" class="del" id="closeSettings" aria-label="닫기">✕</button>
+    <button type="button" class="iconbtn" id="closeSettings" aria-label="닫기" title="닫기">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
   </div>
   <div class="sheetbody">
 
@@ -363,12 +402,12 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
 <!-- 최종 남은 돈 (하단 고정) -->
 <div class="footer">
   <div class="wrap">
-    <div style="flex:1;min-width:180px">
+    <div style="flex:1;min-width:0">
       <div class="lbl">최종 남은 돈</div>
       <div class="big" id="finalLeft"></div>
     </div>
-    <label class="lbl">표시 통화
-      <select id="viewCur" class="cur" style="margin-left:6px"></select>
+    <label class="lbl"><span class="hide-sm">표시 통화</span>
+      <select id="viewCur" class="cur" style="margin-left:6px" aria-label="표시 통화"></select>
     </label>
     <div class="others" id="finalOthers"></div>
   </div>
@@ -402,7 +441,9 @@ const THEMES = {
 function applyTheme(t){
   if (!THEMES[t]) t = 'default';
   if (t === 'default') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
-  document.getElementById('titleIcon').textContent = THEMES[t].icon;
+  // 폰 상단 상태바 색을 배경색과 맞춤
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#f2f4f6';
   document.querySelectorAll('#themeList button').forEach(b => b.setAttribute('aria-pressed', b.dataset.theme === t));
   try { localStorage.setItem('gagyebu-theme', t); } catch(e){}
   try { applyBg(); } catch(e){}   // 색 선택기 기본값 갱신 (첫 실행 땐 아직 준비 전이라 건너뜀)
