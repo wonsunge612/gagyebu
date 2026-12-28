@@ -319,7 +319,7 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
 
   <div class="tabs" role="tablist">
     <button type="button" role="tab" id="tabBudget" aria-selected="true">가계부</button>
-    <button type="button" role="tab" id="tabSplit" aria-selected="false">엔빵</button>
+    <button type="button" role="tab" id="tabSplit" aria-selected="false">정산</button>
   </div>
 
 <div id="viewBudget">
@@ -387,7 +387,7 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
 <div id="viewSplit" hidden>
   <!-- 로그인 전 -->
   <section class="card" id="splitLogin" hidden>
-    <h2>친구와 엔빵하기</h2>
+    <h2>친구와 정산하기</h2>
     <p class="muted" id="splitLoginMsg" style="font-size:15px;margin:0 0 16px">여행이나 모임에서 쓴 돈을 친구들과 나누고, 누가 누구에게 얼마를 보내면 되는지 자동으로 계산해요. 로그인하면 쓸 수 있어요.</p>
     <button type="button" id="splitLoginBtn">로그인하러 가기</button>
   </section>
@@ -1417,12 +1417,12 @@ function renderSplit(){
   const ready = signedIn && !!profile;
   $('splitLogin').hidden = signedIn;
   $('splitLoading').hidden = !signedIn || ready;
-  $('splitLoadingMsg').textContent = splitError ? '엔빵을 불러오지 못했어요. Supabase에 split.sql을 실행했는지 확인해 주세요.' : '불러오는 중…';
+  $('splitLoadingMsg').textContent = splitError ? '정산을 불러오지 못했어요. Supabase에 split.sql을 실행했는지 확인해 주세요.' : '불러오는 중…';
   $('splitHome').hidden = !ready || !!trip;
   $('tripView').hidden = !ready || !trip;
   if (!signedIn){
     $('splitLoginMsg').textContent = !sb
-      ? '엔빵은 웹 주소(https://)로 열었을 때 로그인해서 쓸 수 있어요.'
+      ? '정산은 웹 주소(https://)로 열었을 때 로그인해서 쓸 수 있어요.'
       : pendingJoin() ? '초대받은 모임에 들어가려면 먼저 로그인해 주세요. 로그인하면 바로 들어가져요.'
       : '여행이나 모임에서 쓴 돈을 친구들과 나누고, 누가 누구에게 얼마를 보내면 되는지 자동으로 계산해요. 로그인하면 쓸 수 있어요.';
     $('splitLoginBtn').hidden = !sb;
@@ -1583,7 +1583,7 @@ $('newTripForm').onsubmit = async e => {
 };
 $('copyCode').onclick = async () => { if (await copyText(profile.friend_code)) toast('친구 코드를 복사했어요'); };
 $('shareCode').onclick = () => shareOrCopy('월급 가계부 친구 코드',
-  `월급 가계부에서 나랑 친구 추가해줘! 엔빵 탭 → 친구 코드: ${profile.friend_code}`, location.origin + location.pathname);
+  `월급 가계부에서 나랑 친구 추가해줘! 정산 탭 → 친구 코드: ${profile.friend_code}`, location.origin + location.pathname);
 $('addFriendForm').onsubmit = async e => {
   e.preventDefault();
   const { data, error } = await sb.rpc('add_friend_by_code', { code: $('friendCode').value.trim() });
@@ -1600,8 +1600,8 @@ $('nickForm').onsubmit = async e => {
   profile.nickname = nickname; $('myNick').blur(); toast('이름을 바꿨어요');
 };
 $('tripBack').onclick = closeTrip;
-$('inviteBtn').onclick = () => shareOrCopy(`${trip.name} 엔빵`,
-  `"${trip.name}" 엔빵 모임에 초대할게! 링크 눌러서 들어와줘`,
+$('inviteBtn').onclick = () => shareOrCopy(`${trip.name} 정산`,
+  `"${trip.name}" 정산 모임에 초대할게! 링크 눌러서 들어와줘`,
   `${location.origin}${location.pathname}?join=${trip.invite_code}`);
 $('deleteTripBtn').onclick = async () => {
   if (!confirm(`"${trip.name}" 모임을 지울까요? 모든 멤버에게서 사라지고 되돌릴 수 없어요.`)) return;
@@ -1650,9 +1650,9 @@ $('toBudgetBtn').onclick = () => {
   let target = null, mk2 = null;
   for (const [k, m] of Object.entries(state.months)){ const x = m.expenses.find(e => e.id === id); if (x){ target = x; mk2 = k; } }
   const thisMonth = ym(new Date());
-  if (target){ target.amount = share; target.cur = C; target.name = `${trip.name} 엔빵 내 몫`; save(mk2); }
+  if (target){ target.amount = share; target.cur = C; target.name = `${trip.name} 정산 내 몫`; save(mk2); }
   else {
-    month(thisMonth).expenses.push({ id, date: todayStr(), cat: 'trip', name: `${trip.name} 엔빵 내 몫`, amount: share, cur: C });
+    month(thisMonth).expenses.push({ id, date: todayStr(), cat: 'trip', name: `${trip.name} 정산 내 몫`, amount: share, cur: C });
     mk2 = thisMonth; save(thisMonth);
   }
   render();
