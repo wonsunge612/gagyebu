@@ -63,7 +63,7 @@ body{margin:0;background:var(--bg);color:var(--text);
 h1{font-size:22px;font-weight:700;margin:0}
 h2{font-size:18px;font-weight:700;margin:0 0 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 10px}
 h2 .muted{font-weight:400}
-.card{background:color-mix(in srgb, var(--card) var(--card-alpha,100%), transparent);border:0;border-radius:var(--radius);
+.card{background:var(--card);border:0;border-radius:var(--radius);
   padding:22px 20px;margin-bottom:12px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .muted{color:var(--muted);font-size:13px}
@@ -175,8 +175,11 @@ html:has(dialog#settings[open]){overflow:hidden}
 dialog#settings[open]{animation:sheetUp .22s ease-out}
 @keyframes sheetUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
 dialog#settings .card{background:var(--card)}
-.sheethead{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;
-  padding:18px 20px 10px;background:var(--bg)}
+.sheethead{display:flex;justify-content:space-between;align-items:center;padding:18px 64px 10px 20px}   /* 내용과 같이 스크롤됨 */
+.sheetclose{position:sticky;top:0;z-index:3;height:0;display:flex;justify-content:flex-end;padding-right:14px}
+.sheetclose .iconbtn{margin-top:12px;width:40px;height:40px;padding:0;border-radius:50%;color:var(--text);
+  background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.10)}
+.sheetclose .iconbtn:hover{background:var(--card)}
 .sheethead h2{font-size:20px}
 .sheetbody{padding:6px 16px 24px}
 .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
@@ -191,23 +194,14 @@ dialog#settings .card{background:var(--card)}
 /* 사용자 배경 */
 #bgLayer{position:fixed;inset:0;z-index:-1;background-position:center;pointer-events:none}
 #bgLayer::after{content:'';position:absolute;inset:0;background:var(--bg);opacity:var(--bg-dim,0)}
-/* ===== 유리 효과 (애플 리퀴드 글래스 느낌): 반투명 + 뒤 흐림 + 위쪽 빛 반사 테두리 ===== */
-:root{--glass-hi:rgba(255,255,255,.65);--glass-edge:rgba(255,255,255,.35);--glass-sheen:rgba(255,255,255,.28)}
-@media (prefers-color-scheme: dark){:root{--glass-hi:rgba(255,255,255,.18);--glass-edge:rgba(255,255,255,.10);--glass-sheen:rgba(255,255,255,.07)}}
-html.glass .card, html.glass .footer, html.glass .tabs, html.glass dialog#settings, html.glass dialog#settings .card{
-  background:linear-gradient(140deg, var(--glass-sheen), transparent 55%),
-             color-mix(in srgb, var(--card) var(--card-alpha), transparent);
-  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(180%);backdrop-filter:blur(var(--glass-blur)) saturate(180%);
-  box-shadow:inset 0 1px 0 var(--glass-hi), inset 0 0 0 1px var(--glass-edge), 0 8px 28px rgba(0,0,0,.08)}
-html.glass .highlight{background:linear-gradient(140deg, var(--glass-sheen), transparent 55%),
-             color-mix(in srgb, var(--accent-soft) var(--card-alpha), transparent)}
-html.glass dialog#settings{background:color-mix(in srgb, var(--bg) var(--card-alpha), transparent)}
-html.glass .sheethead{background:transparent}
 /* 탭 (가계부 / 엔빵) */
 .tabs{display:flex;gap:4px;background:color-mix(in srgb, var(--text) 6%, transparent);padding:4px;border-radius:14px;margin:6px 0 14px}
 .tabs button{flex:1;background:transparent;color:var(--muted);padding:9px;border-radius:11px;font-weight:600}
 .tabs button[aria-selected="true"]{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .tabs button:active{transform:none}
+/* 배경 사진 위에서도 탭 글씨가 잘 보이게 단색 바탕 */
+html.custom-bg .tabs{background:var(--card)}
+html.custom-bg .tabs button[aria-selected="true"]{background:var(--input);box-shadow:none}
 body.split .footer{display:none}
 body.split{padding-bottom:40px}
 /* 엔빵 */
@@ -245,8 +239,7 @@ body.split{padding-bottom:40px}
 .fieldlbl{font-size:14px;color:var(--sub);margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 /* 배경 사진 위에 바로 놓이는 글자는 반투명 알약 배경으로 가독성 확보 */
 html.custom-bg .titlebar h1, html.custom-bg .monthnav{
-  background:color-mix(in srgb, var(--card) var(--card-alpha,100%), transparent);
-  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:999px;padding:4px 14px}
+  background:var(--card);border-radius:999px;padding:4px 14px}
 html.custom-bg .monthnav{width:max-content;margin-left:auto;margin-right:auto;padding:2px 4px}
 .bgopts{display:grid;gap:14px}
 .bgopts label{display:flex;align-items:center;gap:10px;font-size:15px;flex-wrap:wrap}
@@ -482,11 +475,14 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
 
 <!-- ===================== 설정 ===================== -->
 <dialog id="settings" aria-labelledby="settingsTitle">
+  <!-- 닫기 버튼만 위에 고정 (높이 0인 sticky 줄 위에 띄움) -->
+  <div class="sheetclose">
+    <button type="button" class="iconbtn" id="closeSettings" aria-label="닫기" title="닫기">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
   <div class="sheethead">
     <h2 id="settingsTitle" style="margin:0;outline:none" tabindex="-1" autofocus>설정</h2>
-    <button type="button" class="iconbtn" id="closeSettings" aria-label="닫기" title="닫기">
-      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-    </button>
   </div>
   <div class="sheetbody">
 
@@ -542,16 +538,6 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
           </select>
         </label>
         <label><span>사진 흐리게</span><input type="range" id="bgDim" min="0" max="85" step="5"><span class="muted" id="bgDimV"></span></label>
-        <div>
-          <div class="fieldlbl">유리 효과 <span class="muted">카드 뒤로 배경이 비쳐 보여요</span></div>
-          <div class="seg" id="glassSeg">
-            <button type="button" data-g="0">끄기</button>
-            <button type="button" data-g="1">살짝</button>
-            <button type="button" data-g="2">보통</button>
-            <button type="button" data-g="3">많이</button>
-            <button type="button" data-g="4">최대</button>
-          </div>
-        </div>
         <label><span>배경색</span><input type="color" id="bgColor"><button type="button" class="ghost" id="bgColorReset">테마 기본색</button></label>
         <div><button type="button" class="ghost" id="bgReset">배경 전부 초기화</button></div>
         <div class="decosync">
@@ -560,7 +546,7 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
             <button type="button" class="ghost" id="decoLoad">저장된 꾸미기 불러오기</button>
             <button type="button" class="ghost" id="decoSave">지금 저장</button>
           </div>
-          <div class="muted" style="margin-top:8px">로그인하면 테마·배경 사진·유리 효과가 계정에 자동 저장돼요. 다른 기기에서 "불러오기"를 누르면 그대로 적용돼요.</div>
+          <div class="muted" style="margin-top:8px">로그인하면 테마·배경 사진이 계정에 자동 저장돼요. 다른 기기에서 "불러오기"를 누르면 그대로 적용돼요.</div>
         </div>
       </div>
     </div>
@@ -662,12 +648,9 @@ try { applyTheme(localStorage.getItem('gagyebu-theme') || 'default'); } catch(e)
 
 // ===== 사용자 배경 (이 기기에만 저장) =====
 const BG_KEY = 'gagyebu-bg';
-const BG_DEFAULT = { image:null, fit:'cover', dim:20, glass:0, color:null };
-// 유리 효과 단계: 카드 불투명도(%) / 흐림 정도(px)
-const GLASS = [ {a:100, b:0}, {a:82, b:10}, {a:66, b:16}, {a:50, b:22}, {a:34, b:30} ];
+const BG_DEFAULT = { image:null, fit:'cover', dim:20, color:null };
 let bg = {...BG_DEFAULT};
 try { Object.assign(bg, JSON.parse(localStorage.getItem(BG_KEY)) || {}); } catch(e){}
-if (!(bg.glass >= 0 && bg.glass <= 4)) bg.glass = bg.image ? 1 : 0;   // 예전 '카드 투명도' 설정에서 넘어온 경우
 function saveBg(){
   try { localStorage.setItem(BG_KEY, JSON.stringify(bg)); try { scheduleDecoSave(); } catch(_){} return true; }
   catch(e){ alert('사진이 너무 커서 저장하지 못했어요. 더 작은 사진을 골라주세요.'); return false; }
@@ -675,12 +658,7 @@ function saveBg(){
 function applyBg(){
   const root = document.documentElement, layer = document.getElementById('bgLayer'), g = id => document.getElementById(id);
   if (bg.color) root.style.setProperty('--bg', bg.color); else root.style.removeProperty('--bg');
-  const gl = GLASS[bg.glass] || GLASS[0];
-  root.style.setProperty('--card-alpha', gl.a + '%');
-  root.style.setProperty('--glass-blur', gl.b + 'px');
-  root.classList.toggle('glass', bg.glass > 0);
   root.classList.toggle('custom-bg', !!bg.image);
-  document.querySelectorAll('#glassSeg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.g === bg.glass));
   layer.hidden = !bg.image;
   if (bg.image){
     layer.style.backgroundImage = `url("${bg.image}")`;
@@ -726,7 +704,6 @@ async function shrinkImage(file){
   g('bgClear').onclick = () => { bg.image = null; saveBg(); applyBg(); };
   g('bgFit').onchange = e => { bg.fit = e.target.value; saveBg(); applyBg(); };
   g('bgDim').oninput = e => { bg.dim = +e.target.value; saveBg(); applyBg(); };
-  document.querySelectorAll('#glassSeg button').forEach(b => b.onclick = () => { bg.glass = +b.dataset.g; saveBg(); applyBg(); });
   g('bgColor').oninput = e => { bg.color = e.target.value; saveBg(); applyBg(); };
   g('bgColorReset').onclick = () => { bg.color = null; saveBg(); applyBg(); };
   g('bgReset').onclick = () => { if (!confirm('배경 설정을 모두 처음으로 되돌릴까요?')) return; bg = {...BG_DEFAULT}; saveBg(); applyBg(); };
