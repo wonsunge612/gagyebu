@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>월급 가계부</title>
+<style>
+:root{
+  --bg:#f5f6f8; --card:#fff; --text:#1c1f24; --muted:#6b7280; --line:#e5e7eb;
+  --accent:#2f6fed; --accent-soft:#e8f0fe; --good:#14894a; --bad:#d23b3b; --input:#fff;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#121417; --card:#1c1f24; --text:#e8eaed; --muted:#9aa0a6; --line:#2d3239;
+    --accent:#6b9bff; --accent-soft:#1f2a40; --good:#4cc38a; --bad:#ff6b6b; --input:#15181c; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  font-size:15px;line-height:1.45;padding-bottom:130px}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:4px 0 14px}
+h2{font-size:15px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select,button{font:inherit;color:var(--text)}
+input,select{background:var(--input);border:1px solid var(--line);border-radius:9px;padding:9px 10px;min-width:0}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px}
+button{border:0;border-radius:9px;padding:9px 14px;cursor:pointer;background:var(--accent);color:#fff;font-weight:600}
+button:disabled{opacity:.6;cursor:default}
+button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:500}
+button.del{background:transparent;color:var(--muted);padding:4px 8px;font-size:18px;line-height:1}
+button.del:hover{color:var(--bad)}
+button.kakao{background:#FEE500;color:#191919}
+button.google{background:#fff;color:#1f1f1f;border:1px solid #dadce0}
+.grow{flex:1 1 140px}
+.amt{flex:1 1 120px;text-align:right}
+.list{list-style:none;margin:10px 0 0;padding:0}
+.list li{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+.list .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list .date{color:var(--muted);font-size:13px;width:44px;flex:none}
+.list .val{text-align:right;font-variant-numeric:tabular-nums}
+.list .sub{display:block;color:var(--muted);font-size:12px}
+.empty{color:var(--muted);font-size:14px;padding:10px 0 0}
+.total{display:flex;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-weight:600}
+.highlight{background:var(--accent-soft);border-color:transparent}
+.highlight .big{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted);font-size:13px}
+.neg{color:var(--bad)} .pos{color:var(--good)}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:10px}
+.bar>div{height:100%;background:var(--accent);transition:width .3s}
+.monthnav{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.monthnav .m{font-size:18px;font-weight:700;flex:1;text-align:center}
+.monthnav button{background:var(--card);color:var(--text);border:1px solid var(--line);padding:6px 14px}
+.account{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.account .who{flex:1;min-width:0}
+.account .who b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.account img{width:34px;height:34px;border-radius:50%;object-fit:cover}
+#syncStatus.err{color:var(--bad)}
+.footer{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);
+  box-shadow:0 -4px 16px rgba(0,0,0,.06)}
+.footer .wrap{padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.footer .lbl{font-size:13px;color:var(--muted)}
+.footer .big{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.footer .others{font-size:12px;color:var(--muted);width:100%}
+.rates{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.rates label{display:flex;align-items:center;gap:6px;font-size:13px}
+.rates input{width:100%;text-align:right;padding:6px 8px}
+details summary{cursor:pointer;font-weight:600}
+[hidden]{display:none!important}
+</style>
+<!-- Supabase (로그인 + 동기화) -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <h1>💰 월급 가계부</h1>
+
+  <!-- 계정 / 동기화 -->
+  <section class="card">
+    <div class="account" id="loggedOut">
+      <div class="who"><b>로그인하면 폰·PC 어디서나 같은 가계부</b><span class="muted" id="authHint">로그인 없이도 이 기기에서는 쓸 수 있어요</span></div>
+      <button type="button" class="kakao" id="loginKakao">카카오 로그인</button>
+      <button type="button" class="google" id="loginGoogle">Google 로그인</button>
+    </div>
+    <div class="account" id="loggedIn" hidden>
+      <img id="avatar" alt="" hidden>
+      <div class="who"><b id="userName"></b><span class="muted" id="syncStatus"></span></div>
+      <button type="button" class="ghost" id="syncNow">지금 동기화</button>
+      <button type="button" class="ghost" id="logout">로그아웃</button>
+    </div>
+  </section>
+
+  <div class="monthnav">
+    <button id="prevM" aria-label="이전 달">‹</button>
+    <div class="m" id="monthLabel"></div>
+    <button id="nextM" aria-label="다음 달">›</button>
+  </div>
+
+  <!-- 1. 월급 -->
+  <section class="card">
+    <h2>① 이번 달 월급</h2>
+    <div class="row">
+      <input id="salaryAmt" class="amt" inputmode="decimal" placeholder="월급 금액">
+      <select id="salaryCur" class="cur"></select>
+    </div>
+    <div class="muted" id="salaryConv" style="margin-top:6px"></div>
+  </section>
+
+  <!-- 2. 고정비 -->
+  <section class="card">
+    <h2>② 고정비 <span class="muted">적금 · 교통비 · 통신비 등</span></h2>
+    <form class="row" id="fixedForm">
+      <input id="fixedName" class="grow" placeholder="항목 (예: 적금)" required>
+      <input id="fixedAmt" class="amt" inputmode="decimal" placeholder="금액" required>
+      <select id="fixedCur" class="cur"></select>
+      <button type="submit">추가</button>
+    </form>
+    <ul class="list" id="fixedList"></ul>
+    <div class="total"><span>고정비 합계</span><span id="fixedTotal"></span></div>
+  </section>
+
+  <!-- 고정비 차감 후 -->
+  <section class="card highlight">
+    <div class="muted">고정비 빼고 쓸 수 있는 돈</div>
+    <div class="big" id="afterFixed"></div>
+    <div class="muted" id="afterFixedOthers"></div>
+  </section>
+
+  <!-- 3. 지출 -->
+  <section class="card">
+    <h2>③ 쓴 돈</h2>
+    <form class="row" id="expForm">
+      <input id="expDate" type="date" style="flex:0 1 150px">
+      <input id="expName" class="grow" placeholder="내용 (예: 점심)" required>
+      <input id="expAmt" class="amt" inputmode="decimal" placeholder="금액" required>
+      <select id="expCur" class="cur"></select>
+      <button type="submit">추가</button>
+    </form>
+    <ul class="list" id="expList"></ul>
+    <div class="total"><span>지출 합계</span><span id="expTotal"></span></div>
+    <div class="bar"><div id="spendBar" style="width:0"></div></div>
+    <div class="muted" id="spendPct" style="margin-top:4px"></div>
+  </section>
+
+  <!-- 환율 -->
+  <section class="card">
+    <details>
+      <summary>🌍 환율 설정 <span class="muted" id="rateInfo"></span></summary>
+      <div class="row" style="margin-top:10px">
+        <button type="button" id="fetchRates">최신 환율 불러오기</button>
+        <span class="muted">1 단위당 원화(₩) 기준 · 직접 수정 가능</span>
+      </div>
+      <div class="rates" id="rateGrid"></div>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>백업</h2>
+    <div class="row">
+      <button type="button" class="ghost" id="copyPrev">지난달 월급·고정비 불러오기</button>
+      <button type="button" class="ghost" id="exportBtn">데이터 내보내기</button>
+      <button type="button" class="ghost" id="importBtn">데이터 가져오기</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+    <div class="muted" style="margin-top:8px" id="backupHint">데이터는 이 브라우저에 저장돼요. 로그인하면 클라우드에도 자동 저장돼요.</div>
+  </section>
+</div>
+
+<!-- 최종 남은 돈 (하단 고정) -->
+<div class="footer">
+  <div class="wrap">
+    <div style="flex:1;min-width:180px">
+      <div class="lbl">최종 남은 돈</div>
+      <div class="big" id="finalLeft"></div>
+    </div>
+    <label class="lbl">표시 통화
+      <select id="viewCur" class="cur" style="margin-left:6px"></select>
+    </label>
+    <div class="others" id="finalOthers"></div>
+  </div>
+</div>
+
+<script>
+// ===================================================================
+// ⚙️ Supabase 설정 — SETUP.md 2단계에서 복사한 값을 붙여넣으세요
+//   (이 키는 공개돼도 괜찮은 키예요. 데이터는 RLS 규칙으로 본인만 접근 가능)
+// ===================================================================
+const SUPABASE_URL = 'https://hyndkkrroywbpijwfnlo.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_xHhn9asy9Tjkd6yzZiSGKA_ikpwL-Kq';
+
+// ===== 통화 정의 =====
+const CURRENCIES = {
+  KRW:'🇰🇷 원 (KRW)', USD:'🇺🇸 달러 (USD)', JPY:'🇯🇵 엔 (JPY)', EUR:'🇪🇺 유로 (EUR)',
+  CNY:'🇨🇳 위안 (CNY)', GBP:'🇬🇧 파운드 (GBP)', TWD:'🇹🇼 대만달러 (TWD)', HKD:'🇭🇰 홍콩달러 (HKD)',
+  VND:'🇻🇳 동 (VND)', THB:'🇹🇭 바트 (THB)', PHP:'🇵🇭 페소 (PHP)', SGD:'🇸🇬 싱가포르달러 (SGD)',
+  AUD:'🇦🇺 호주달러 (AUD)', CAD:'🇨🇦 캐나다달러 (CAD)', CHF:'🇨🇭 프랑 (CHF)'
+};
+// 1 단위 = ? 원 (기본값, '최신 환율 불러오기'로 갱신)
+const DEFAULT_RATES = { KRW:1, USD:1400, JPY:9.3, EUR:1550, CNY:195, GBP:1800, TWD:44, HKD:180,
+  VND:0.055, THB:41, PHP:24, SGD:1070, AUD:920, CAD:1010, CHF:1650 };
+const QUICK_VIEW = ['USD','JPY','EUR'];
+
+// ===== 상태 & 로컬 저장 =====
+const KEY = 'salary-budget-v1';
+const freshState = () => ({ months:{}, rates:{...DEFAULT_RATES}, ratesUpdated:null, viewCur:'KRW' });
+function loadState(){
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.months) return s; } catch(e){}
+  return freshState();
+}
+let state = loadState();
+state.rates = {...DEFAULT_RATES, ...state.rates};
+function saveLocal(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+
+const ym = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+function shiftMonth(key, n){ const [y,m] = key.split('-').map(Number); return ym(new Date(y, m-1+n, 1)); }
+// 기본: 다음 달 (다음 달 월급 미리 입력)
+let cur = shiftMonth(ym(new Date()), 1);
+
+function month(key = cur){
+  if (!state.months[key]) state.months[key] = { salary:{amount:0, cur:'KRW'}, fixed:[], expenses:[], updatedAt:0 };
+  return state.months[key];
+}
+// 데이터 변경 후 호출: 해당 달의 수정 시각을 기록 → 로컬 저장 → 클라우드 업로드 예약
+function save(touchMonth = cur){
+  if (touchMonth) month(touchMonth).updatedAt = Date.now();
+  saveLocal();
+  schedulePush();
+}
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+
+// ===== 계산 & 포맷 =====
+const toKRW = (amt, c) => amt * (state.rates[c] || 0);
+const fromKRW = (krw, c) => krw / (state.rates[c] || 1);
+function fmt(amount, c){
+  const digits = ['KRW','JPY','VND'].includes(c) ? 0 : 2;
+  try {
+    return new Intl.NumberFormat('ko-KR',{style:'currency',currency:c,maximumFractionDigits:digits,minimumFractionDigits:0}).format(amount);
+  } catch(e){ return amount.toFixed(digits)+' '+c; }
+}
+const parseAmt = s => { const n = parseFloat(String(s).replace(/[,\s]/g,'')); return isFinite(n) ? n : 0; };
+const $ = id => document.getElementById(id);
+
+// ===== 셀렉트 박스 =====
+document.querySelectorAll('select.cur').forEach(sel => {
+  for (const [code,label] of Object.entries(CURRENCIES)) sel.add(new Option(label, code));
+});
+
+// ===== 렌더 =====
+function renderList(ul, items, withDate){
+  ul.replaceChildren();
+  if (!items.length){ const li=document.createElement('div'); li.className='empty'; li.textContent='아직 항목이 없어요'; ul.append(li); return; }
+  for (const it of items){
+    const li = document.createElement('li');
+    if (withDate){ const d=document.createElement('span'); d.className='date'; d.textContent = it.date ? it.date.slice(5).replace('-','/') : ''; li.append(d); }
+    const n = document.createElement('span'); n.className='name'; n.textContent = it.name; n.title = it.name;
+    const v = document.createElement('span'); v.className='val'; v.textContent = fmt(it.amount, it.cur);
+    if (it.cur !== 'KRW'){ const s=document.createElement('span'); s.className='sub'; s.textContent='≈ '+fmt(toKRW(it.amount,it.cur),'KRW'); v.append(s); }
+    const b = document.createElement('button'); b.className='del'; b.textContent='×'; b.title='삭제';
+    b.onclick = () => { const arr = withDate ? month().expenses : month().fixed;
+      const i = arr.findIndex(x=>x.id===it.id); if (i>=0) arr.splice(i,1); save(); render(); };
+    li.append(n,v,b); ul.append(li);
+  }
+}
+function others(krw, exclude){
+  return [...new Set(['KRW',...QUICK_VIEW])].filter(c=>c!==exclude).map(c=>fmt(fromKRW(krw,c),c)).join(' · ');
+}
+
+function render(){
+  const m = month();
+  const [y,mm] = cur.split('-');
+  $('monthLabel').textContent = `${y}년 ${Number(mm)}월`;
+
+  if (document.activeElement !== $('salaryAmt')) $('salaryAmt').value = m.salary.amount ? m.salary.amount.toLocaleString('ko-KR') : '';
+  $('salaryCur').value = m.salary.cur;
+  const salaryKRW = toKRW(m.salary.amount, m.salary.cur);
+  $('salaryConv').textContent = m.salary.cur !== 'KRW' && m.salary.amount ? '≈ '+fmt(salaryKRW,'KRW') : '';
+
+  renderList($('fixedList'), m.fixed, false);
+  const fixedKRW = m.fixed.reduce((s,x)=>s+toKRW(x.amount,x.cur),0);
+  $('fixedTotal').textContent = fmt(fixedKRW,'KRW');
+
+  const v = state.viewCur || 'KRW';
+  const afterFixed = salaryKRW - fixedKRW;
+  $('afterFixed').textContent = fmt(fromKRW(afterFixed,v),v);
+  $('afterFixed').className = 'big' + (afterFixed<0?' neg':'');
+  $('afterFixedOthers').textContent = others(afterFixed, v);
+
+  const exps = [...m.expenses].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  renderList($('expList'), exps, true);
+  const expKRW = m.expenses.reduce((s,x)=>s+toKRW(x.amount,x.cur),0);
+  $('expTotal').textContent = fmt(expKRW,'KRW');
+  const pct = afterFixed>0 ? Math.min(100, expKRW/afterFixed*100) : (expKRW>0?100:0);
+  $('spendBar').style.width = pct+'%';
+  $('spendBar').style.background = pct>=90 ? 'var(--bad)' : 'var(--accent)';
+  $('spendPct').textContent = afterFixed>0 ? `쓸 수 있는 돈의 ${(expKRW/afterFixed*100).toFixed(1)}% 사용` : '';
+
+  const left = afterFixed - expKRW;
+  $('viewCur').value = v;
+  $('finalLeft').textContent = fmt(fromKRW(left,v),v);
+  $('finalLeft').className = 'big ' + (left<0?'neg':'pos');
+  $('finalOthers').textContent = others(left, v);
+
+  renderRates();
+}
+
+function renderRates(){
+  $('rateInfo').textContent = state.ratesUpdated ? `(${new Date(state.ratesUpdated).toLocaleString('ko-KR')} 기준)` : '(기본값 · 최신 환율을 불러오세요)';
+  const g = $('rateGrid');
+  if (g.contains(document.activeElement)) return;
+  g.replaceChildren();
+  for (const c of Object.keys(CURRENCIES)){
+    if (c==='KRW') continue;
+    const l = document.createElement('label'); l.textContent = c;
+    const i = document.createElement('input'); i.inputMode='decimal';
+    i.value = +state.rates[c].toPrecision(6);
+    i.onchange = () => { const n=parseAmt(i.value); if(n>0){ state.rates[c]=n; state.ratesUpdated=Date.now(); save(null); render(); } };
+    l.append(i); g.append(l);
+  }
+}
+
+// ===== 이벤트 =====
+$('prevM').onclick = () => { cur = shiftMonth(cur,-1); render(); };
+$('nextM').onclick = () => { cur = shiftMonth(cur, 1); render(); };
+
+$('salaryAmt').addEventListener('input', () => { month().salary.amount = parseAmt($('salaryAmt').value); save(); render(); });
+$('salaryAmt').addEventListener('blur', render);
+$('salaryCur').onchange = () => { month().salary.cur = $('salaryCur').value; save(); render(); };
+
+// 금액 입력 시 천 단위 쉼표
+document.querySelectorAll('.amt').forEach(inp => inp.addEventListener('blur', () => {
+  const n = parseAmt(inp.value); if (inp.value.trim() && n) inp.value = n.toLocaleString('ko-KR');
+}));
+
+$('fixedForm').onsubmit = e => {
+  e.preventDefault();
+  const amount = parseAmt($('fixedAmt').value); if (!amount) return;
+  month().fixed.push({ id:uid(), name:$('fixedName').value.trim(), amount, cur:$('fixedCur').value });
+  $('fixedName').value=''; $('fixedAmt').value=''; $('fixedName').focus(); save(); render();
+};
+
+const todayStr = () => { const d=new Date(); return `${ym(d)}-${String(d.getDate()).padStart(2,'0')}`; };
+$('expDate').value = todayStr();
+$('expForm').onsubmit = e => {
+  e.preventDefault();
+  const amount = parseAmt($('expAmt').value); if (!amount) return;
+  month().expenses.push({ id:uid(), date:$('expDate').value, name:$('expName').value.trim(), amount, cur:$('expCur').value });
+  state.lastExpCur = $('expCur').value;
+  $('expName').value=''; $('expAmt').value=''; $('expName').focus(); save(); render();
+};
+if (state.lastExpCur) $('expCur').value = state.lastExpCur;
+
+$('viewCur').onchange = () => { state.viewCur = $('viewCur').value; saveLocal(); render(); };
+
+async function fetchRates(){
+  const r = await fetch('https://open.er-api.com/v6/latest/KRW');
+  const j = await r.json();
+  if (j.result !== 'success') throw new Error('bad response');
+  for (const c of Object.keys(CURRENCIES)) if (j.rates[c]) state.rates[c] = 1 / j.rates[c];
+  state.rates.KRW = 1; state.ratesUpdated = Date.now(); save(null); render();
+}
+$('fetchRates').onclick = async () => {
+  const btn = $('fetchRates'); btn.disabled = true; btn.textContent = '불러오는 중…';
+  try { await fetchRates(); }
+  catch(e){ alert('환율을 불러오지 못했어요. 인터넷 연결을 확인하거나 직접 입력해 주세요.'); }
+  btn.disabled = false; btn.textContent = '최신 환율 불러오기';
+};
+
+$('copyPrev').onclick = () => {
+  const prev = state.months[shiftMonth(cur,-1)];
+  if (!prev){ alert('지난달 데이터가 없어요.'); return; }
+  const m = month();
+  if ((m.fixed.length || m.salary.amount) && !confirm('이번 달 월급과 고정비를 지난달 값으로 바꿀까요?')) return;
+  m.salary = {...prev.salary};
+  m.fixed = prev.fixed.map(x=>({...x, id:uid()}));
+  save(); render();
+};
+
+$('exportBtn').onclick = () => {
+  const blob = new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `가계부-백업-${todayStr()}.json`; a.click(); URL.revokeObjectURL(a.href);
+};
+$('importBtn').onclick = () => $('importFile').click();
+$('importFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const s = JSON.parse(await f.text());
+    if (!s.months) throw 0;
+    if (!confirm('현재 데이터를 백업 파일 내용으로 덮어쓸까요?')) return;
+    state = s; state.rates = {...DEFAULT_RATES, ...state.rates};
+    const now = Date.now();
+    for (const m of Object.values(state.months)) m.updatedAt = now; // 가져온 데이터가 클라우드보다 우선
+    save(null); render();
+  } catch(_){ alert('올바른 백업 파일이 아니에요.'); }
+  e.target.value = '';
+};
+
+// ===================================================================
+// ☁️ 로그인 + 동기화 (Supabase)
+//   - 데이터는 사용자당 1행(budgets 테이블)에 JSON으로 저장
+//   - 기기 간 충돌은 "달(月) 단위로 더 최근에 고친 쪽이 이김"
+// ===================================================================
+let sb = null, user = null, pushTimer = null, syncing = false, pending = false;
+
+function setSync(text, isErr){ const s=$('syncStatus'); s.textContent=text; s.classList.toggle('err', !!isErr); }
+
+function mergeStates(local, remote){
+  const out = {...local, months:{...local.months}};
+  for (const [k, rm] of Object.entries(remote.months || {})){
+    const lm = out.months[k];
+    if (!lm || (rm.updatedAt||0) > (lm.updatedAt||0)) out.months[k] = rm;
+  }
+  if ((remote.ratesUpdated||0) > (local.ratesUpdated||0)) {
+    out.rates = {...DEFAULT_RATES, ...remote.rates}; out.ratesUpdated = remote.ratesUpdated;
+  }
+  return out;
+}
+
+function schedulePush(){
+  if (!user) return;
+  clearTimeout(pushTimer);
+  setSync('저장 중…');
+  pushTimer = setTimeout(sync, 1200);
+}
+
+async function sync(){
+  if (!sb || !user) return;
+  if (syncing){ pending = true; return; }
+  syncing = true; clearTimeout(pushTimer);
+  try {
+    setSync('동기화 중…');
+    const { data, error } = await sb.from('budgets').select('data').eq('user_id', user.id).maybeSingle();
+    if (error) throw error;
+    if (data && data.data) state = mergeStates(state, data.data);   // await 이후의 최신 state와 병합
+    const payload = { months: state.months, rates: state.rates, ratesUpdated: state.ratesUpdated };
+    const { error: e2 } = await sb.from('budgets').upsert({ user_id: user.id, data: payload, updated_at: new Date().toISOString() });
+    if (e2) throw e2;
+    saveLocal(); render();
+    setSync('동기화됨 · ' + new Date().toLocaleTimeString('ko-KR', {hour:'2-digit', minute:'2-digit'}));
+  } catch(e){
+    console.error(e);
+    setSync('동기화 실패 — 인터넷 확인 후 "지금 동기화"', true);
+  }
+  syncing = false;
+  if (pending){ pending = false; sync(); }
+}
+
+function renderAuth(){
+  $('loggedOut').hidden = !!user;
+  $('loggedIn').hidden = !user;
+  if (!user) return;
+  const md = user.user_metadata || {};
+  $('userName').textContent = md.full_name || md.name || md.nickname || user.email || '로그인됨';
+  const pic = md.avatar_url || md.picture;
+  $('avatar').hidden = !pic; if (pic) $('avatar').src = pic;
+}
+
+function login(provider){
+  if (!sb) return;
+  const redirectTo = location.origin + location.pathname;
+  sb.auth.signInWithOAuth({ provider, options: { redirectTo } }).then(({error}) => { if (error) alert('로그인 실패: ' + error.message); });
+}
+
+function initAuth(){
+  const setHint = t => { $('authHint').textContent = t; $('loginKakao').disabled = $('loginGoogle').disabled = true; };
+  if (location.protocol === 'file:') return setHint('⚠️ 로그인은 웹 주소(https:// 또는 http://localhost)로 열었을 때만 돼요 — SETUP.md 참고');
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return setHint('⚠️ Supabase 설정값이 비어 있어요 — SETUP.md 2단계 참고');
+  if (!window.supabase) return setHint('⚠️ 로그인 모듈을 불러오지 못했어요 (인터넷 연결 확인)');
+
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  sb.auth.onAuthStateChange((event, session) => {
+    const wasIn = !!user;
+    user = session ? session.user : null;
+    renderAuth();
+    // 콜백 안에서 바로 Supabase를 호출하면 교착될 수 있어 다음 틱으로 미룸
+    if (user && !wasIn) setTimeout(sync, 0);
+  });
+  $('loginKakao').onclick = () => login('kakao');
+  $('loginGoogle').onclick = () => login('google');
+  $('syncNow').onclick = () => sync();
+  $('logout').onclick = async () => {
+    if (!confirm('로그아웃할까요? 이 기기에 저장된 가계부는 지워지고, 다시 로그인하면 클라우드에서 불러와요.')) return;
+    await sync();
+    if ($('syncStatus').classList.contains('err') && !confirm('마지막 변경이 클라우드에 저장되지 않았어요. 그래도 로그아웃할까요?')) return;
+    await sb.auth.signOut();
+    state = freshState(); saveLocal(); render();
+  };
+  // 다른 기기에서 바뀐 내용 반영: 앱으로 돌아올 때마다 동기화
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && user) sync(); });
+}
+
+// ===== 시작 =====
+// 새 달이면 지난달 월급·고정비 자동 복사 (updatedAt=1 → 클라우드에 실제 데이터가 있으면 그쪽이 우선)
+if (!state.months[cur] && state.months[shiftMonth(cur,-1)]) {
+  const p = state.months[shiftMonth(cur,-1)];
+  state.months[cur] = { salary:{...p.salary}, fixed:p.fixed.map(x=>({...x,id:uid()})), expenses:[], updatedAt:1 };
+  saveLocal();
+}
+render();
+initAuth();
+// 환율이 하루 이상 지났으면 자동 갱신 (실패해도 조용히 무시)
+if (!state.ratesUpdated || Date.now()-state.ratesUpdated > 864e5) fetchRates().catch(()=>{});
+</script>
+</body>
+</html>
