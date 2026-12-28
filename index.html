@@ -20,6 +20,29 @@
     --c-food:#338ced; --c-cafe:#e76624; --c-trans:#00a888; --c-shop:#d28e05; --c-life:#e24d8b;
     --c-med:#0aac23; --c-fun:#9887ef; --c-trip:#eb6263; --c-etc:#7d7d7d; }
 }
+:root{ --on-accent:#fff; --radius:14px; }
+
+/* ===== 테마: 핑크핑크 🎀 ===== */
+html[data-theme="pink"]{
+  --bg:#fff0f6; --card:#ffffff; --text:#5c2a41; --muted:#b0748f; --line:#f9d2e2;
+  --accent:#ec5f93; --accent-soft:#ffe3ee; --on-accent:#fff; --good:#2f9a6b; --bad:#d8365c; --input:#fffafc;
+  --grid:#fbe2ec; --axis:#f1bdd1; --radius:20px;
+}
+@media (prefers-color-scheme: dark){
+  html[data-theme="pink"]{
+    --bg:#26161e; --card:#321e28; --text:#ffe6f0; --muted:#d9a0b8; --line:#4d2e3d;
+    --accent:#ff8fbb; --accent-soft:#4b2336; --on-accent:#3a1024; --good:#72d6a3; --bad:#ff8099; --input:#2a1922;
+    --grid:#45293a; --axis:#62405a;
+  }
+}
+html[data-theme="pink"] body{
+  background-color:var(--bg);
+  background-image:radial-gradient(circle, color-mix(in srgb, var(--accent) 14%, transparent) 2.5px, transparent 3px);
+  background-size:26px 26px;
+}
+html[data-theme="pink"] .card{box-shadow:0 4px 14px color-mix(in srgb, var(--accent) 10%, transparent)}
+html[data-theme="pink"] h1{color:var(--accent)}
+html[data-theme="pink"] .monthnav .m{color:var(--accent)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);
   font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
@@ -27,12 +50,15 @@ body{margin:0;background:var(--bg);color:var(--text);
 .wrap{max-width:720px;margin:0 auto;padding:16px}
 h1{font-size:20px;margin:4px 0 14px}
 h2{font-size:15px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 10px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card{background:color-mix(in srgb, var(--card) var(--card-alpha,100%), transparent);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 input,select,button{font:inherit;color:var(--text)}
 input,select{background:var(--input);border:1px solid var(--line);border-radius:9px;padding:9px 10px;min-width:0}
 input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px}
-button{border:0;border-radius:9px;padding:9px 14px;cursor:pointer;background:var(--accent);color:#fff;font-weight:600}
+button{border:0;border-radius:9px;padding:9px 14px;cursor:pointer;background:var(--accent);color:var(--on-accent);font-weight:600}
+.titlebar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 14px}
+.titlebar h1{margin:0}
+.titlebar select{padding:6px 8px;font-size:14px}
 button:disabled{opacity:.6;cursor:default}
 button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:500}
 button.del{background:transparent;color:var(--muted);padding:4px 8px;font-size:18px;line-height:1}
@@ -49,7 +75,22 @@ button.google{background:#fff;color:#1f1f1f;border:1px solid #dadce0}
 .list .sub{display:block;color:var(--muted);font-size:12px}
 .empty{color:var(--muted);font-size:14px;padding:10px 0 0}
 .total{display:flex;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-weight:600}
-.highlight{background:var(--accent-soft);border-color:transparent}
+.highlight{background:color-mix(in srgb, var(--accent-soft) var(--card-alpha,100%), transparent);border-color:transparent}
+/* 사용자 배경 */
+#bgLayer{position:fixed;inset:0;z-index:-1;background-position:center;pointer-events:none}
+#bgLayer::after{content:'';position:absolute;inset:0;background:var(--bg);opacity:var(--bg-dim,0)}
+html.custom-bg .card{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+/* 배경 사진 위에 바로 놓이는 글자는 반투명 알약 배경으로 가독성 확보 */
+html.custom-bg .titlebar h1, html.custom-bg .monthnav .m{
+  background:color-mix(in srgb, var(--card) var(--card-alpha,100%), transparent);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:999px;padding:4px 14px}
+html.custom-bg .monthnav .m{flex:0 1 auto;margin:0 auto}
+.bgopts{display:grid;gap:12px;margin-top:12px}
+.bgopts label{display:flex;align-items:center;gap:10px;font-size:14px;flex-wrap:wrap}
+.bgopts label>span:first-child{width:84px;color:var(--muted)}
+.bgopts input[type=range]{flex:1;min-width:120px;padding:0;accent-color:var(--accent)}
+.bgopts input[type=color]{width:44px;height:34px;padding:2px}
+.bgprev{width:64px;height:64px;border-radius:10px;border:1px solid var(--line);background:center/cover no-repeat}
 .highlight .big{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
 .muted{color:var(--muted);font-size:13px}
 .neg{color:var(--bad)} .pos{color:var(--good)}
@@ -99,12 +140,20 @@ button.chip{padding:3px 10px;font-size:13px;color:var(--text)}
 .tip b{font-size:13px}
 .tip span{font-variant-numeric:tabular-nums}
 </style>
+<script>
+// 화면이 깜빡이지 않게 저장된 테마를 가장 먼저 적용
+try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default') document.documentElement.dataset.theme = t; } catch(e){}
+</script>
 <!-- Supabase (로그인 + 동기화) -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
 <body>
+<div id="bgLayer" hidden></div>
 <div class="wrap">
-  <h1>💰 월급 가계부</h1>
+  <div class="titlebar">
+    <h1><span id="titleIcon">💰</span> 월급 가계부</h1>
+    <select id="themeSel" aria-label="테마 선택"></select>
+  </div>
 
   <!-- 계정 / 동기화 -->
   <section class="card">
@@ -204,6 +253,33 @@ button.chip{padding:3px 10px;font-size:13px;color:var(--text)}
     </details>
   </section>
 
+  <!-- 배경 꾸미기 -->
+  <section class="card">
+    <details>
+      <summary>🖼️ 배경 꾸미기</summary>
+      <div class="bgopts">
+        <div class="row">
+          <div class="bgprev" id="bgPrev" hidden></div>
+          <button type="button" id="bgPick">사진 선택</button>
+          <button type="button" class="ghost" id="bgClear" hidden>사진 지우기</button>
+          <input type="file" id="bgFile" accept="image/*" hidden>
+        </div>
+        <label><span>배치</span>
+          <select id="bgFit">
+            <option value="cover">화면 꽉 채우기</option>
+            <option value="contain">사진 전체 보이게</option>
+            <option value="tile">바둑판 반복</option>
+          </select>
+        </label>
+        <label><span>사진 흐리게</span><input type="range" id="bgDim" min="0" max="85" step="5"><span class="muted" id="bgDimV"></span></label>
+        <label><span>카드 투명도</span><input type="range" id="cardAlpha" min="40" max="100" step="5"><span class="muted" id="cardAlphaV"></span></label>
+        <label><span>배경색</span><input type="color" id="bgColor"><button type="button" class="ghost" id="bgColorReset">테마 기본색</button></label>
+        <div><button type="button" class="ghost" id="bgReset">배경 전부 초기화</button></div>
+        <div class="muted">배경 설정은 이 기기에만 저장돼요. (사진은 클라우드에 올라가지 않아요)</div>
+      </div>
+    </details>
+  </section>
+
   <section class="card">
     <h2>백업</h2>
     <div class="row">
@@ -249,6 +325,90 @@ const CURRENCIES = {
 const DEFAULT_RATES = { KRW:1, USD:1400, JPY:9.3, EUR:1550, CNY:195, GBP:1800, TWD:44, HKD:180,
   VND:0.055, THB:41, PHP:24, SGD:1070, AUD:920, CAD:1010, CHF:1650 };
 const QUICK_VIEW = ['USD','JPY','EUR'];
+
+// ===== 테마 (색은 CSS html[data-theme="..."] 에 정의, 새 테마는 여기와 CSS에 추가) =====
+const THEMES = {
+  default: { name:'🎨 기본',       icon:'💰' },
+  pink:    { name:'🎀 핑크핑크',   icon:'🎀' },
+};
+function applyTheme(t){
+  if (!THEMES[t]) t = 'default';
+  if (t === 'default') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
+  document.getElementById('titleIcon').textContent = THEMES[t].icon;
+  document.getElementById('themeSel').value = t;
+  try { localStorage.setItem('gagyebu-theme', t); } catch(e){}
+}
+for (const [id, th] of Object.entries(THEMES)) document.getElementById('themeSel').add(new Option(th.name, id));
+document.getElementById('themeSel').onchange = e => applyTheme(e.target.value);
+try { applyTheme(localStorage.getItem('gagyebu-theme') || 'default'); } catch(e){ applyTheme('default'); }
+
+// ===== 사용자 배경 (이 기기에만 저장) =====
+const BG_KEY = 'gagyebu-bg';
+const BG_DEFAULT = { image:null, fit:'cover', dim:20, cardAlpha:85, color:null };
+let bg = {...BG_DEFAULT};
+try { Object.assign(bg, JSON.parse(localStorage.getItem(BG_KEY)) || {}); } catch(e){}
+function saveBg(){
+  try { localStorage.setItem(BG_KEY, JSON.stringify(bg)); return true; }
+  catch(e){ alert('사진이 너무 커서 저장하지 못했어요. 더 작은 사진을 골라주세요.'); return false; }
+}
+function applyBg(){
+  const root = document.documentElement, layer = document.getElementById('bgLayer'), g = id => document.getElementById(id);
+  if (bg.color) root.style.setProperty('--bg', bg.color); else root.style.removeProperty('--bg');
+  root.style.setProperty('--card-alpha', (bg.image ? bg.cardAlpha : 100) + '%');
+  root.classList.toggle('custom-bg', !!bg.image);
+  layer.hidden = !bg.image;
+  if (bg.image){
+    layer.style.backgroundImage = `url("${bg.image}")`;
+    layer.style.backgroundSize = bg.fit === 'tile' ? 'auto' : bg.fit;
+    layer.style.backgroundRepeat = bg.fit === 'tile' ? 'repeat' : 'no-repeat';
+    layer.style.setProperty('--bg-dim', bg.dim / 100);
+    g('bgPrev').style.backgroundImage = `url("${bg.image}")`;
+  }
+  g('bgPrev').hidden = g('bgClear').hidden = !bg.image;
+  g('bgPick').textContent = bg.image ? '사진 바꾸기' : '사진 선택';
+  g('bgFit').value = bg.fit;
+  g('bgDim').value = bg.dim;        g('bgDimV').textContent = bg.dim + '%';
+  g('cardAlpha').value = bg.cardAlpha; g('cardAlphaV').textContent = bg.cardAlpha + '%';
+  g('bgColor').value = bg.color || getComputedStyle(root).getPropertyValue('--bg').trim().slice(0,7) || '#ffffff';
+  g('bgColorReset').hidden = !bg.color;
+}
+// 큰 사진은 최대 1600px로 줄여서 저장 (브라우저 저장 공간이 작음)
+async function shrinkImage(file){
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+    const s = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    let data = c.toDataURL('image/webp', 0.85);                       // 투명 배경 유지
+    if (!data.startsWith('data:image/webp')) data = c.toDataURL('image/png');
+    if (data.length > 1.5e6) data = c.toDataURL('image/jpeg', 0.82);
+    return data;
+  } finally { URL.revokeObjectURL(url); }
+}
+{
+  const g = id => document.getElementById(id);
+  g('bgPick').onclick = () => g('bgFile').click();
+  g('bgFile').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try {
+      const prev = bg.image; bg.image = await shrinkImage(f);
+      if (!saveBg()){ bg.image = prev; }
+      applyBg();
+    } catch(_){ alert('이 사진은 불러올 수 없어요. 다른 사진을 골라주세요.'); }
+  };
+  g('bgClear').onclick = () => { bg.image = null; saveBg(); applyBg(); };
+  g('bgFit').onchange = e => { bg.fit = e.target.value; saveBg(); applyBg(); };
+  g('bgDim').oninput = e => { bg.dim = +e.target.value; saveBg(); applyBg(); };
+  g('cardAlpha').oninput = e => { bg.cardAlpha = +e.target.value; saveBg(); applyBg(); };
+  g('bgColor').oninput = e => { bg.color = e.target.value; saveBg(); applyBg(); };
+  g('bgColorReset').onclick = () => { bg.color = null; saveBg(); applyBg(); };
+  g('bgReset').onclick = () => { if (!confirm('배경 설정을 모두 처음으로 되돌릴까요?')) return; bg = {...BG_DEFAULT}; saveBg(); applyBg(); };
+  g('themeSel').addEventListener('change', applyBg);   // 테마 바꾸면 색 선택기 기본값도 갱신
+}
+applyBg();
 
 // ===== 지출 카테고리 (색은 CSS --c-<id>) =====
 const CATS = [
