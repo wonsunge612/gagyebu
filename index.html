@@ -331,9 +331,9 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
 
   <!-- 1. 월급 -->
   <section class="card">
-    <h2>이번 달 월급</h2>
+    <h2>이번 달 수입 <span class="muted">월급 · 용돈 등</span></h2>
     <div class="row">
-      <input id="salaryAmt" class="amt" inputmode="decimal" placeholder="월급 금액">
+      <input id="salaryAmt" class="amt" inputmode="decimal" placeholder="받을 금액">
       <select id="salaryCur" class="cur"></select>
     </div>
     <div class="muted" id="salaryConv" style="margin-top:6px"></div>
@@ -341,23 +341,23 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
 
   <!-- 2. 고정비 -->
   <section class="card">
-    <h2>고정비 <span class="muted">적금 · 교통비 · 통신비 등</span></h2>
-    <button type="button" class="addrow" data-open="fixedSheet">＋ 고정비 추가</button>
+    <h2>고정 지출 <span class="muted">적금 · 교통비 · 통신비 등</span></h2>
+    <button type="button" class="addrow" data-open="fixedSheet">＋ 고정 지출 추가</button>
     <ul class="list" id="fixedList"></ul>
-    <div class="total"><span>고정비 합계</span><span id="fixedTotal"></span></div>
+    <div class="total"><span>고정 지출 합계</span><span id="fixedTotal"></span></div>
   </section>
 
   <!-- 고정비 차감 후 -->
   <section class="card highlight">
-    <div class="muted">고정비 빼고 쓸 수 있는 돈</div>
+    <div class="muted">이번 달 예산 · 수입에서 고정 지출을 뺀 돈</div>
     <div class="big" id="afterFixed"></div>
     <div class="muted" id="afterFixedOthers"></div>
   </section>
 
   <!-- 3. 지출 -->
   <section class="card">
-    <h2>쓴 돈 <button type="button" class="ghost chip" id="filterChip" hidden></button></h2>
-    <button type="button" class="addrow" data-open="expSheet">＋ 쓴 돈 추가</button>
+    <h2>지출 <button type="button" class="ghost chip" id="filterChip" hidden></button></h2>
+    <button type="button" class="addrow" data-open="expSheet">＋ 지출 추가</button>
     <ul class="list" id="expList"></ul>
     <div class="total"><span>지출 합계</span><span id="expTotal"></span></div>
     <div class="bar"><div id="spendBar" style="width:0"></div></div>
@@ -373,10 +373,10 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
   <!-- 최근 6개월 -->
   <section class="card">
     <h2>최근 6개월
-      <span class="legend"><span><i style="background:var(--accent)"></i>지출</span><span><i class="ln"></i>쓸 수 있는 돈</span></span>
+      <span class="legend"><span><i style="background:var(--accent)"></i>지출</span><span><i class="ln"></i>예산</span></span>
     </h2>
     <div class="chartwrap">
-      <svg id="trend" viewBox="0 0 600 210" role="img" aria-label="최근 6개월 지출과 쓸 수 있는 돈"></svg>
+      <svg id="trend" viewBox="0 0 600 210" role="img" aria-label="최근 6개월 지출과 예산"></svg>
       <div class="tip" id="trendTip" hidden></div>
     </div>
     <div class="muted" style="margin-top:4px">막대를 누르면 그 달로 이동해요</div>
@@ -434,11 +434,11 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
     </div>
 
     <section class="card highlight">
-      <div class="muted">총 쓴 돈</div>
+      <div class="muted">총 지출</div>
       <div class="big" id="tripTotal"></div>
       <div class="muted" id="tripMine"></div>
     </section>
-    <button type="button" class="addbig" data-open="tripExpSheet">＋ 쓴 돈 추가</button>
+    <button type="button" class="addbig" data-open="tripExpSheet">＋ 지출 추가</button>
 
     <section class="card">
       <h2>정산 <span class="muted">이렇게 보내면 끝나요</span></h2>
@@ -562,7 +562,7 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
   <section class="card">
     <h2>데이터</h2>
     <div class="row">
-      <button type="button" class="ghost" id="copyPrev">지난달 월급·고정비 다시 불러오기</button>
+      <button type="button" class="ghost" id="copyPrev">지난달 수입·고정 지출 다시 불러오기</button>
       <button type="button" class="ghost" id="exportBtn">데이터 내보내기</button>
       <button type="button" class="ghost" id="importBtn">데이터 가져오기</button>
       <input type="file" id="importFile" accept=".json,application/json" hidden>
@@ -576,7 +576,7 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
 <!-- ===================== 입력 팝업 (아래에서 올라오는 창) ===================== -->
 <dialog id="fixedSheet" class="sheet small" aria-labelledby="fixedSheetTitle">
   <div class="sheetclose"><button type="button" class="iconbtn" data-close aria-label="닫기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="sheethead"><h2 id="fixedSheetTitle">고정비 추가</h2></div>
+  <div class="sheethead"><h2 id="fixedSheetTitle">고정 지출 추가</h2></div>
   <form id="fixedForm" class="sheetform">
     <div class="amtrow">
       <input id="fixedAmt" class="amt bigamt" inputmode="decimal" placeholder="금액" required aria-label="금액">
@@ -589,7 +589,7 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
 
 <dialog id="expSheet" class="sheet small" aria-labelledby="expSheetTitle">
   <div class="sheetclose"><button type="button" class="iconbtn" data-close aria-label="닫기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="sheethead"><h2 id="expSheetTitle">쓴 돈 추가</h2></div>
+  <div class="sheethead"><h2 id="expSheetTitle">지출 추가</h2></div>
   <form id="expForm" class="sheetform">
     <div class="amtrow">
       <input id="expAmt" class="amt bigamt" inputmode="decimal" placeholder="금액" required aria-label="금액">
@@ -607,7 +607,7 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
 
 <dialog id="tripExpSheet" class="sheet small" aria-labelledby="tripExpSheetTitle">
   <div class="sheetclose"><button type="button" class="iconbtn" data-close aria-label="닫기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="sheethead"><h2 id="tripExpSheetTitle">모임에서 쓴 돈</h2></div>
+  <div class="sheethead"><h2 id="tripExpSheetTitle">모임 지출 추가</h2></div>
   <form id="tripExpForm" class="sheetform">
     <div class="amtrow">
       <input id="teAmt" class="amt bigamt" inputmode="decimal" placeholder="금액" required aria-label="금액">
@@ -627,7 +627,7 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
 <div class="footer">
   <div class="wrap">
     <div style="flex:1;min-width:0">
-      <div class="lbl">최종 남은 돈</div>
+      <div class="lbl">남은 예산</div>
       <div class="big" id="finalLeft"></div>
     </div>
     <label class="lbl"><span class="hide-sm">표시 통화</span>
@@ -647,10 +647,10 @@ const SUPABASE_ANON_KEY = 'sb_publishable_xHhn9asy9Tjkd6yzZiSGKA_ikpwL-Kq';
 
 // ===== 통화 정의 =====
 const CURRENCIES = {
-  KRW:'🇰🇷 원 (KRW)', USD:'🇺🇸 달러 (USD)', JPY:'🇯🇵 엔 (JPY)', EUR:'🇪🇺 유로 (EUR)',
-  CNY:'🇨🇳 위안 (CNY)', GBP:'🇬🇧 파운드 (GBP)', TWD:'🇹🇼 대만달러 (TWD)', HKD:'🇭🇰 홍콩달러 (HKD)',
-  VND:'🇻🇳 동 (VND)', THB:'🇹🇭 바트 (THB)', PHP:'🇵🇭 페소 (PHP)', SGD:'🇸🇬 싱가포르달러 (SGD)',
-  AUD:'🇦🇺 호주달러 (AUD)', CAD:'🇨🇦 캐나다달러 (CAD)', CHF:'🇨🇭 프랑 (CHF)'
+  KRW:'KRW 원', USD:'USD 달러', JPY:'JPY 엔', EUR:'EUR 유로',
+  CNY:'CNY 위안', GBP:'GBP 파운드', TWD:'TWD 대만달러', HKD:'HKD 홍콩달러',
+  VND:'VND 동', THB:'THB 바트', PHP:'PHP 페소', SGD:'SGD 싱가포르달러',
+  AUD:'AUD 호주달러', CAD:'CAD 캐나다달러', CHF:'CHF 스위스프랑'
 };
 // 1 단위 = ? 원 (기본값, '최신 환율 불러오기'로 갱신)
 const DEFAULT_RATES = { KRW:1, USD:1400, JPY:9.3, EUR:1550, CNY:195, GBP:1800, TWD:44, HKD:180,
@@ -874,7 +874,7 @@ function render(){
   const pct = afterFixed>0 ? Math.min(100, expKRW/afterFixed*100) : (expKRW>0?100:0);
   $('spendBar').style.width = pct+'%';
   $('spendBar').style.background = pct>=90 ? 'var(--bad)' : 'var(--accent)';
-  $('spendPct').textContent = afterFixed>0 ? `쓸 수 있는 돈의 ${(expKRW/afterFixed*100).toFixed(1)}% 사용` : '';
+  $('spendPct').textContent = afterFixed>0 ? `예산의 ${(expKRW/afterFixed*100).toFixed(0)}% 썼어요` : '';
 
   const left = afterFixed - expKRW;
   $('viewCur').value = v;
@@ -966,8 +966,8 @@ function renderTrend(v){
       const left = d.budget - d.spent;
       tip.innerHTML = '';
       const rows = [[`${d.k.slice(0,4)}년 ${Number(d.k.slice(5))}월`, null, true],
-        ['지출', fmt(d.spent, v)], ['쓸 수 있는 돈', d.budget>0 ? fmt(d.budget, v) : '미입력']];
-      if (d.budget > 0) rows.push([left >= 0 ? '남음' : '초과', fmt(Math.abs(left), v)]);
+        ['지출', fmt(d.spent, v)], ['예산', d.budget>0 ? fmt(d.budget, v) : '미입력']];
+      if (d.budget > 0) rows.push([left >= 0 ? '남은 예산' : '예산 초과', fmt(Math.abs(left), v)]);
       for (const [a, b, bold] of rows){
         const div = document.createElement('div');
         if (bold){ const s=document.createElement('b'); s.textContent=a; div.append(s); }
@@ -1020,7 +1020,7 @@ $('fixedForm').onsubmit = e => {
   e.preventDefault();
   const amount = parseAmt($('fixedAmt').value); if (!amount) return;
   month().fixed.push({ id:uid(), name:$('fixedName').value.trim(), amount, cur:$('fixedCur').value });
-  $('fixedName').value=''; $('fixedAmt').value=''; $('fixedSheet').close(); save(); render(); toast('고정비를 추가했어요');
+  $('fixedName').value=''; $('fixedAmt').value=''; $('fixedSheet').close(); save(); render(); toast('고정 지출을 추가했어요');
 };
 
 const todayStr = () => { const d=new Date(); return `${ym(d)}-${String(d.getDate()).padStart(2,'0')}`; };
@@ -1054,7 +1054,7 @@ $('copyPrev').onclick = () => {
   const prev = state.months[shiftMonth(cur,-1)];
   if (!prev){ alert('지난달 데이터가 없어요.'); return; }
   const m = month();
-  if ((m.fixed.length || m.salary.amount) && !confirm('이번 달 월급과 고정비를 지난달 값으로 바꿀까요?')) return;
+  if ((m.fixed.length || m.salary.amount) && !confirm('이번 달 수입과 고정 지출을 지난달 값으로 바꿀까요?')) return;
   m.salary = {...prev.salary};
   m.fixed = prev.fixed.map(x=>({...x, id:uid()}));
   save(); render();
@@ -1475,7 +1475,7 @@ function renderTrip(){
 
   // 정산: 누가 누구에게
   const sl = $('settleList'); sl.replaceChildren();
-  if (!te.length) sl.append(mk('div', { class: 'empty', text: '쓴 돈을 추가하면 정산 결과가 나와요' }));
+  if (!te.length) sl.append(mk('div', { class: 'empty', text: '지출을 추가하면 정산 결과가 나와요' }));
   else if (!s.moves.length) sl.append(mk('div', { class: 'empty', text: '모두 정산됐어요 🎉' }));
   for (const mv of s.moves){
     const mine = me && (mv.from === me.id || mv.to === me.id);
