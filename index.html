@@ -23,13 +23,13 @@
   --c-food:#257de0; --c-cafe:#f47230; --c-trans:#00b894; --c-shop:#f2a600; --c-life:#ee7fac;
   --c-med:#008a17; --c-fun:#6a4ce2; --c-trip:#ec4647; --c-etc:#9a9a9a;
 }
-@media (prefers-color-scheme: dark){
-  :root{ --bg:#17171c; --card:#202027; --text:#ececee; --sub:#b0b0b8; --muted:#80808a; --line:#2c2c35;
+/* 다크 모드: html.dark (설정에서 자동/라이트/다크 선택, 자동이면 폰 설정 따라감) */
+:root.dark{ color-scheme:dark;
+  --bg:#17171c; --card:#202027; --text:#ececee; --sub:#b0b0b8; --muted:#80808a; --line:#2c2c35;
     --accent:#3485fa; --accent-soft:#1d2b45; --good:#4c94ff; --bad:#f25c6c; --input:#2c2c35;
     --grid:#2a2a32; --axis:#3d3d48;
     --c-food:#338ced; --c-cafe:#e76624; --c-trans:#00a888; --c-shop:#d28e05; --c-life:#e24d8b;
     --c-med:#0aac23; --c-fun:#9887ef; --c-trip:#eb6263; --c-etc:#7d7d7d; }
-}
 
 /* ===== 테마: 핑크핑크 🎀 ===== */
 html[data-theme="pink"]{
@@ -37,12 +37,10 @@ html[data-theme="pink"]{
   --accent:#ec5f93; --accent-soft:#ffe3ee; --on-accent:#fff; --good:#e0447f; --bad:#d8365c; --input:#fff3f8;
   --grid:#fbe2ec; --axis:#f1bdd1; --radius:26px;
 }
-@media (prefers-color-scheme: dark){
-  html[data-theme="pink"]{
+html.dark[data-theme="pink"]{
     --bg:#26161e; --card:#321e28; --text:#ffe6f0; --sub:#f0bfd3; --muted:#d9a0b8; --line:#4d2e3d;
     --accent:#ff8fbb; --accent-soft:#4b2336; --on-accent:#3a1024; --good:#ff8fbb; --bad:#ff8099; --input:#3d2532;
     --grid:#45293a; --axis:#62405a;
-  }
 }
 html[data-theme="pink"] body{
   background-image:radial-gradient(circle, color-mix(in srgb, var(--accent) 14%, transparent) 2.5px, transparent 3px);
@@ -323,16 +321,76 @@ html.custom-bg .period{background:var(--card);border-radius:999px;padding:2px 12
 .reclist li:first-child{border-top:0}
 .reclist .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .reclist .val{font-weight:600;font-variant-numeric:tabular-nums}
+/* 자주 쓰는 지출 */
+.quick{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:-4px 0 0;padding-bottom:2px}
+.quick::-webkit-scrollbar{display:none}
+.quick button{flex:none;background:var(--input);color:var(--text);font-weight:500;font-size:14px;padding:8px 12px;border-radius:999px;white-space:nowrap}
+.quick button b{font-weight:700;margin-left:4px}
+/* 저축 목표 */
+.goal{display:block;width:100%;background:transparent;color:var(--text);text-align:left;font-weight:400;padding:10px 0;border-radius:0}
+.goal:active{transform:none}
+.goal:hover{filter:none}
+.goal .catline .v{color:var(--sub)}
+.goal.done .catline .v{color:var(--good);font-weight:700}
+/* 리포트 */
+.report{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.report li{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.report li .ic{flex:none;width:28px;height:28px;border-radius:9px;background:var(--input);display:grid;place-items:center;font-size:15px}
+.report li b{font-weight:700}
+.report .up{color:var(--bad);font-weight:700}
+.report .down{color:var(--good);font-weight:700}
+/* 카테고리 관리 */
+.catedit{display:grid;gap:8px}
+.catedit .r{display:flex;gap:8px;align-items:center}
+.catedit .r input.emo{flex:0 0 56px;width:56px!important;text-align:center;padding-left:4px;padding-right:4px}
+.catedit .r input.nm{flex:1}
+.catedit .r .del{flex:none}
+.catedit .r .sp{flex:0 0 34px}
+/* 앱 잠금 */
+#lock{position:fixed;inset:0;z-index:200;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px}
+html.locked #lock, #lock.show{display:flex}
+html.locked body{overflow:hidden}
+#lock h2{margin:0;font-size:20px;display:block;text-align:center}
+#lock .msg{color:var(--muted);font-size:14px;min-height:21px;text-align:center}
+#lock .msg.err{color:var(--bad)}
+.pindots{display:flex;gap:16px}
+.pindots i{width:14px;height:14px;border-radius:50%;background:var(--line);transition:background .1s}
+.pindots i.on{background:var(--accent)}
+.pinpad{display:grid;grid-template-columns:repeat(3,76px);gap:12px}
+.pinpad button{height:64px;border-radius:20px;background:var(--card);color:var(--text);font-size:24px;font-weight:600}
+.pinpad button.fn{background:transparent;font-size:15px;color:var(--sub)}
+#lock .forgot{background:transparent;color:var(--muted);font-size:13px;font-weight:500;padding:6px 10px}
+.shake{animation:shake .3s}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <script>
 // 화면이 깜빡이지 않게 저장된 테마를 가장 먼저 적용
 try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default') document.documentElement.dataset.theme = t; } catch(e){}
+// 다크 모드 (auto / light / dark)
+function applyMode(){
+  let m = 'auto'; try { m = localStorage.getItem('gagyebu-mode') || 'auto'; } catch(e){}
+  const dark = m === 'dark' || (m === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.classList.toggle('dark', dark);
+}
+applyMode();
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { applyMode(); try { applyTheme(document.documentElement.dataset.theme || 'default'); } catch(e){} }); } catch(e){}
+// 앱 잠금이 켜져 있으면 내용이 보이기 전에 가림
+try { if (localStorage.getItem('gagyebu-lock')) document.documentElement.classList.add('locked'); } catch(e){}
 </script>
 <!-- Supabase (로그인 + 동기화) -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
 <body>
+<!-- 앱 잠금 화면 -->
+<div id="lock" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <h2 id="lockTitle">비밀번호를 입력해 주세요</h2>
+  <div class="pindots" id="pinDots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="msg" id="lockMsg" role="status" aria-live="polite"></div>
+  <div class="pinpad" id="pinPad"></div>
+  <button type="button" class="forgot" id="lockForgot">비밀번호를 잊었어요</button>
+  <button type="button" class="forgot" id="lockCancel" hidden>취소</button>
+</div>
 <div id="bgLayer" hidden></div>
 <div class="wrap">
   <div class="titlebar">
@@ -360,12 +418,16 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
 
   <!-- 1. 월급 -->
   <section class="card">
-    <h2>이번 달 수입 <span class="muted">월급 · 용돈 등</span></h2>
+    <h2>이번 달 수입 <span class="muted">월급 · 부수입 · 용돈</span></h2>
+    <div class="fieldlbl" style="margin-bottom:6px">월급</div>
     <div class="row">
-      <input id="salaryAmt" class="amt" inputmode="decimal" placeholder="받을 금액">
-      <select id="salaryCur" class="cur"></select>
+      <input id="salaryAmt" class="amt" inputmode="decimal" placeholder="받을 금액" aria-label="월급">
+      <select id="salaryCur" class="cur" aria-label="월급 통화"></select>
     </div>
     <div class="muted" id="salaryConv" style="margin-top:6px"></div>
+    <ul class="list" id="incomeList"></ul>
+    <button type="button" class="addrow" data-open="incomeSheet" style="margin-top:8px">＋ 다른 수입 추가</button>
+    <div class="total" id="incomeTotalRow" hidden><span>수입 합계</span><span id="incomeTotal"></span></div>
   </section>
 
   <!-- 2. 고정비 -->
@@ -400,6 +462,18 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
     <h2>카테고리별 지출 <button type="button" class="chip" data-open="catBudgetSheet">예산 설정</button></h2>
     <div id="catChart"></div>
     <div class="muted" style="margin-top:6px">누르면 그 항목만 볼 수 있어요</div>
+  </section>
+
+  <!-- 월간 리포트 -->
+  <section class="card" id="reportCard" hidden>
+    <h2>이번 달 리포트 <span class="muted" id="reportSub"></span></h2>
+    <ul class="report" id="reportList"></ul>
+  </section>
+
+  <!-- 저축 목표 -->
+  <section class="card">
+    <h2>저축 목표 <button type="button" class="chip" data-open="goalSheet">+ 목표</button></h2>
+    <div id="goalList"></div>
   </section>
 
   <!-- 최근 6개월 -->
@@ -477,6 +551,7 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
       <div id="settleList"></div>
       <div id="balanceList" style="margin-top:8px"></div>
       <button type="button" class="ghost" id="toBudgetBtn" style="width:100%;margin-top:14px">내 몫을 내 가계부 지출에 넣기</button>
+      <button type="button" class="ghost" id="shareSettleBtn" style="width:100%;margin-top:8px">정산 결과 카톡으로 보내기</button>
     </section>
 
 
@@ -550,11 +625,27 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
     <div class="muted" style="margin-top:8px">월급날부터 다음 월급날 전날까지를 한 달로 계산해요. (예: 25일 → 1월은 1/25~2/24)</div>
     <div class="fieldlbl" style="margin-top:18px;margin-bottom:0">반복 지출 <span class="muted">지출 추가 때 "매달 자동으로 추가"를 켜면 생겨요</span></div>
     <ul class="reclist" id="recList"></ul>
+    <button type="button" class="ghost" data-open="catSheet" style="width:100%;margin-top:14px">카테고리 관리 (추가 · 이름 · 이모지)</button>
+  </section>
+
+  <!-- 앱 잠금 -->
+  <section class="card">
+    <h2>앱 잠금 <span class="muted" id="lockState"></span></h2>
+    <div class="row">
+      <button type="button" class="ghost" id="lockSet">비밀번호 설정</button>
+      <button type="button" class="ghost" id="lockOff" hidden>잠금 끄기</button>
+    </div>
+    <div class="muted" style="margin-top:8px">앱을 열 때, 그리고 1분 넘게 다른 앱을 쓰다 돌아올 때 4자리 비밀번호를 물어봐요. 이 기기에만 적용돼요.</div>
   </section>
 
   <!-- 테마 -->
   <section class="card">
     <h2>테마</h2>
+    <div class="seg" id="modeSeg" role="group" aria-label="화면 밝기" style="margin-bottom:12px">
+      <button type="button" data-mode="auto">자동</button>
+      <button type="button" data-mode="light">라이트</button>
+      <button type="button" data-mode="dark">다크</button>
+    </div>
     <div class="themes" id="themeList"></div>
   </section>
 
@@ -643,6 +734,7 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
       <input id="expAmt" class="amt bigamt" inputmode="decimal" placeholder="금액" required aria-label="금액">
       <select id="expCur" class="cur" aria-label="통화"></select>
     </div>
+    <div class="quick" id="expQuick" aria-label="자주 쓰는 지출"></div>
     <input id="expName" placeholder="어디에 썼나요? (예: 점심)" maxlength="40" required aria-label="내용">
     <div>
       <div class="fieldlbl">카테고리</div>
@@ -655,6 +747,48 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
       <button type="button" class="ghost" id="expDel" hidden>삭제</button>
       <button type="submit" class="full" id="expSubmit">추가하기</button>
     </div>
+  </form>
+</dialog>
+
+<dialog id="incomeSheet" class="sheet small" aria-labelledby="incomeSheetTitle">
+  <div class="sheetclose"><button type="button" class="iconbtn" data-close aria-label="닫기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sheethead"><h2 id="incomeSheetTitle">수입 추가</h2></div>
+  <form id="incomeForm" class="sheetform">
+    <div class="amtrow">
+      <input id="incAmt" class="amt bigamt" inputmode="decimal" placeholder="금액" required aria-label="금액">
+      <select id="incCur" class="cur" aria-label="통화"></select>
+    </div>
+    <input id="incName" placeholder="항목 (예: 부수입, 용돈, 상여금)" maxlength="40" required aria-label="항목">
+    <div class="sheetbtns">
+      <button type="button" class="ghost" id="incDel" hidden>삭제</button>
+      <button type="submit" class="full" id="incSubmit">추가하기</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="goalSheet" class="sheet small" aria-labelledby="goalSheetTitle">
+  <div class="sheetclose"><button type="button" class="iconbtn" data-close aria-label="닫기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sheethead"><h2 id="goalSheetTitle">저축 목표</h2></div>
+  <form id="goalForm" class="sheetform">
+    <input id="goalName" placeholder="목표 이름 (예: 여행 자금)" maxlength="30" required aria-label="목표 이름">
+    <div><div class="fieldlbl">목표 금액 (원)</div><input id="goalTarget" class="amt" inputmode="numeric" placeholder="예: 2,000,000" required aria-label="목표 금액"></div>
+    <div><div class="fieldlbl">지금까지 모은 돈 (원)</div><input id="goalSaved" class="amt" inputmode="numeric" placeholder="0" aria-label="모은 돈"></div>
+    <div id="goalAddRow"><div class="fieldlbl">이번에 넣을 돈 (원)</div><input id="goalAdd" class="amt" inputmode="numeric" placeholder="넣은 만큼 입력하면 더해져요" aria-label="이번에 넣을 돈"></div>
+    <div class="sheetbtns">
+      <button type="button" class="ghost" id="goalDel" hidden>삭제</button>
+      <button type="submit" class="full" id="goalSubmit">만들기</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="catSheet" class="sheet small" aria-labelledby="catSheetTitle">
+  <div class="sheetclose"><button type="button" class="iconbtn" data-close aria-label="닫기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sheethead"><h2 id="catSheetTitle">카테고리 관리</h2></div>
+  <form id="catForm" class="sheetform">
+    <div class="muted" style="margin-top:-8px">이모지와 이름을 바꿀 수 있어요. 직접 만든 카테고리를 지우면 그 지출은 '기타'로 보여요.</div>
+    <div class="catedit" id="catEditRows"></div>
+    <button type="button" class="addrow" id="catAddRow">＋ 카테고리 추가</button>
+    <button type="submit" class="full">저장하기</button>
   </form>
 </dialog>
 
@@ -819,7 +953,7 @@ async function shrinkImage(file){
 applyBg();
 
 // ===== 지출 카테고리 (색은 CSS --c-<id>) =====
-const CATS = [
+const BASE_CATS = [
   {id:'food',  name:'식비',      emoji:'🍚'},
   {id:'cafe',  name:'카페·간식', emoji:'☕'},
   {id:'trans', name:'교통',      emoji:'🚌'},
@@ -830,13 +964,23 @@ const CATS = [
   {id:'trip',  name:'여행',      emoji:'✈️'},
   {id:'etc',   name:'기타',      emoji:'📦'},
 ];
+// 직접 만든 카테고리 색 (다크/라이트 모두에서 구분되는 중간 밝기)
+const EXTRA_COLORS = ['#0f9bb5','#c2185b','#7cb342','#8d6e63','#5c6bc0','#ff7043','#26a69a','#ab47bc','#d4a017','#546e7a'];
+// 실제로 쓰는 카테고리 = 기본(이름·이모지 수정 반영) + 직접 만든 것 + 기타(항상 마지막)
+let CATS = BASE_CATS.map(c => ({...c, color:`var(--c-${c.id})`}));
+function rebuildCats(){
+  const ed = state.settings.catEdits || {}, custom = state.settings.customCats || [];
+  const base = BASE_CATS.map(c => ({...c, ...(ed[c.id] || {}), id:c.id, color:`var(--c-${c.id})`}));
+  const etc = base.pop();
+  CATS = [...base, ...custom.map(c => ({...c})), etc];
+}
 const catOf = id => CATS.find(c => c.id === id) || CATS[CATS.length-1];
 let catFilter = null;
 
 // ===== 상태 & 로컬 저장 =====
 const KEY = 'salary-budget-v1';
 // 가계부 설정 (월급날·카테고리 예산·반복 지출) — 기기 간 동기화, 더 최근에 바꾼 쪽이 이김
-const SETTINGS_DEFAULT = () => ({ payday:1, catBudgets:{}, recurring:[], updatedAt:0 });
+const SETTINGS_DEFAULT = () => ({ payday:1, catBudgets:{}, recurring:[], catEdits:{}, customCats:[], goals:[], updatedAt:0 });
 const freshState = () => ({ months:{}, rates:{...DEFAULT_RATES}, ratesUpdated:null, viewCur:'KRW', settings:SETTINGS_DEFAULT() });
 function loadState(){
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.months) return s; } catch(e){}
@@ -848,6 +992,7 @@ function normalizeState(){
 }
 let state = loadState();
 normalizeState();
+rebuildCats();
 function saveLocal(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
 function saveSettings(){ state.settings.updatedAt = Date.now(); saveLocal(); schedulePush(); }
 
@@ -883,7 +1028,8 @@ function ensureMonth(key){
   if (state.months[key]) return;
   const tk = todayKey(), prev = state.months[shiftMonth(key, -1)];
   if (!prev || key < tk || key > shiftMonth(tk, 1)) return;
-  state.months[key] = { salary:{...prev.salary}, fixed:prev.fixed.map(x => ({...x, id:uid()})), expenses:[], rec:{}, updatedAt:1 };
+  state.months[key] = { salary:{...prev.salary}, incomes:(prev.incomes || []).map(x => ({...x, id:uid()})),
+    fixed:prev.fixed.map(x => ({...x, id:uid()})), expenses:[], rec:{}, updatedAt:1 };
   saveLocal();
 }
 
@@ -938,18 +1084,27 @@ document.querySelectorAll('select.cur').forEach(sel => {
   for (const [code,label] of Object.entries(CURRENCIES)) sel.add(new Option(label, code));
 });
 // 카테고리 선택 칩 (팝업 안)
-for (const c of CATS){
-  const lb = document.createElement('label'); lb.className = 'pick';
-  const r = document.createElement('input'); r.type = 'radio'; r.name = 'expCat'; r.value = c.id; r.checked = c.id === 'food';
-  const sp = document.createElement('span'); sp.textContent = `${c.emoji} ${c.name}`;
-  lb.append(r, sp); $('expCats').append(lb);
+function renderCatChips(){
+  const was = (document.querySelector('input[name=expCat]:checked') || {}).value || 'food';
+  $('expCats').replaceChildren();
+  for (const c of CATS){
+    const lb = document.createElement('label'); lb.className = 'pick';
+    const r = document.createElement('input'); r.type = 'radio'; r.name = 'expCat'; r.value = c.id; r.checked = c.id === was;
+    const sp = document.createElement('span'); sp.textContent = `${c.emoji} ${c.name}`;
+    lb.append(r, sp); $('expCats').append(lb);
+  }
+  if (!document.querySelector('input[name=expCat]:checked')) document.querySelector('input[name=expCat]').checked = true;
 }
+renderCatChips();
+// 수입 합계 (월급 + 다른 수입)
+const incomeKRWOf = m => toKRW(m.salary.amount, m.salary.cur) + (m.incomes || []).reduce((s,x) => s + toKRW(x.amount, x.cur), 0);
 
 // ===== 렌더 =====
 // 항목 찾기 (어느 달에 있든)
 function findItem(kind, id){
   for (const [k, m] of Object.entries(state.months)){
-    const arr = kind === 'fixed' ? m.fixed : m.expenses, i = arr.findIndex(x => x.id === id);
+    if (kind === 'income' && !m.incomes) continue;
+    const arr = kind === 'fixed' ? m.fixed : kind === 'income' ? m.incomes : m.expenses, i = arr.findIndex(x => x.id === id);
     if (i >= 0) return { k, m, arr, i, it: arr[i] };
   }
   return null;
@@ -967,7 +1122,7 @@ function renderList(ul, items, kind, wide, emptyMsg){
     const li = document.createElement('li');
     li.className = 'tap'; li.tabIndex = 0; li.setAttribute('role', 'button');
     li.setAttribute('aria-label', `${it.name} 수정`);
-    li.onclick = () => kind === 'exp' ? openExpEdit(it.id) : openFixedEdit(it.id);
+    li.onclick = () => kind === 'exp' ? openExpEdit(it.id) : kind === 'income' ? openIncomeEdit(it.id) : openFixedEdit(it.id);
     li.onkeydown = e => { if (e.key === 'Enter' && e.target === li) li.onclick(); };
     if (withDate){
       const d=document.createElement('span'); d.className='date' + (wide ? ' wide' : '');
@@ -975,7 +1130,7 @@ function renderList(ul, items, kind, wide, emptyMsg){
       li.append(d);
     }
     const cat = withDate ? catOf(it.cat) : null;
-    if (cat){ const dot=document.createElement('span'); dot.className='dot'; dot.style.background=`var(--c-${cat.id})`; dot.title=cat.name; li.append(dot); }
+    if (cat){ const dot=document.createElement('span'); dot.className='dot'; dot.style.background=cat.color; dot.title=cat.name; li.append(dot); }
     const n = document.createElement('span'); n.className='name';
     n.textContent = cat ? `${cat.emoji} ${it.name}` : it.name; n.title = cat ? `${cat.name} · ${it.name}` : it.name;
     if (it.rec){ const r=document.createElement('span'); r.className='rec'; r.textContent='반복'; n.append(r); }
@@ -1002,8 +1157,14 @@ function render(){
 
   if (document.activeElement !== $('salaryAmt')) $('salaryAmt').value = m.salary.amount ? m.salary.amount.toLocaleString('ko-KR') : '';
   $('salaryCur').value = m.salary.cur;
-  const salaryKRW = toKRW(m.salary.amount, m.salary.cur);
-  $('salaryConv').textContent = m.salary.cur !== 'KRW' && m.salary.amount ? '≈ '+fmt(salaryKRW,'KRW') : '';
+  const salaryOnly = toKRW(m.salary.amount, m.salary.cur);
+  $('salaryConv').textContent = m.salary.cur !== 'KRW' && m.salary.amount ? '≈ '+fmt(salaryOnly,'KRW') : '';
+  const incs = m.incomes || [];
+  $('incomeList').hidden = !incs.length;
+  if (incs.length) renderList($('incomeList'), incs, 'income');
+  const salaryKRW = incomeKRWOf(m);
+  $('incomeTotalRow').hidden = !incs.length;
+  $('incomeTotal').textContent = fmt(salaryKRW, 'KRW');
 
   renderList($('fixedList'), m.fixed, 'fixed');
   const fixedKRW = m.fixed.reduce((s,x)=>s+toKRW(x.amount,x.cur),0);
@@ -1050,9 +1211,83 @@ function render(){
   renderDaily(left, afterFixed, v);
 
   renderCatChart(m, v);
+  renderReport(m, v);
+  renderGoals(v);
   renderTrend(v);
   renderRates();
   renderSettingsBox();
+}
+
+// ===== 월간 리포트 =====
+function renderReport(m, v){
+  const card = $('reportCard'), ul = $('reportList');
+  card.hidden = !m.expenses.length;
+  if (card.hidden) return;
+  ul.replaceChildren();
+  const DAY = 864e5, tk = todayKey(), { start, end } = periodRange(cur);
+  const t0 = new Date(); t0.setHours(0,0,0,0);
+  const ongoing = cur === tk;
+  // 진행 중인 달은 "지난달 같은 기간"과 비교 (반쯤 지난 달을 다 끝난 달과 비교하면 안 맞음)
+  const elapsed = ongoing ? Math.round((t0 - start) / DAY) + 1 : Math.round((end - start) / DAY) + 1;
+  const pk = shiftMonth(cur, -1), pm = state.months[pk];
+  const pStart = periodRange(pk).start;
+  const pLimit = dstr(new Date(pStart.getFullYear(), pStart.getMonth(), pStart.getDate() + elapsed - 1));
+  const prevExps = pm ? pm.expenses.filter(e => !ongoing || (e.date || '') <= pLimit) : [];
+  const sum = a => a.reduce((s,e) => s + toKRW(e.amount, e.cur), 0);
+  const byCat = a => { const o = {}; for (const e of a){ const id = catOf(e.cat).id; o[id] = (o[id] || 0) + toKRW(e.amount, e.cur); } return o; };
+  const total = sum(m.expenses), ptotal = sum(prevExps);
+  const F = n => fmt(fromKRW(n, v), v);
+  $('reportSub').textContent = ongoing ? '오늘까지' : '';
+  const add = (ic, ...parts) => {
+    const li = document.createElement('li'), i = document.createElement('span'); i.className = 'ic'; i.textContent = ic;
+    const t = document.createElement('span');
+    for (const p of parts) t.append(typeof p === 'string' ? p : (() => { const b = document.createElement(p[1] || 'b'); if (p[2]) b.className = p[2]; b.textContent = p[0]; return b; })());
+    li.append(i, t); ul.append(li);
+  };
+  if (ptotal > 0){
+    const d = (total - ptotal) / ptotal * 100;
+    const when = ongoing ? '지난달 같은 기간보다' : '지난달보다';
+    if (Math.abs(d) < 1) add('📊', `${when} 비슷하게 썼어요`);
+    else add(d > 0 ? '📈' : '📉', `${when} 지출이 `, [`${Math.abs(d).toFixed(0)}% ${d > 0 ? '늘었어요' : '줄었어요'}`, 'span', d > 0 ? 'up' : 'down'], ` (${F(ptotal)} → ${F(total)})`);
+  }
+  const cs = byCat(m.expenses), top = Object.entries(cs).sort((a,b) => b[1] - a[1])[0];
+  if (top){ const c = catOf(top[0]); add(c.emoji, '가장 많이 쓴 곳은 ', [c.name], ` · ${F(top[1])} (${(top[1] / total * 100).toFixed(0)}%)`); }
+  if (ptotal > 0){
+    const pc = byCat(prevExps); let best = null;
+    for (const id of new Set([...Object.keys(cs), ...Object.keys(pc)])){
+      const a = cs[id] || 0, b = pc[id] || 0;
+      if (b > 0 && (!best || Math.abs(a - b) > Math.abs(best.a - best.b))) best = { id, a, b };
+    }
+    if (best && Math.abs(best.a - best.b) >= 1){
+      const c = catOf(best.id), d = (best.a - best.b) / best.b * 100;
+      add('🔍', `${c.name} `, [`${Math.abs(d).toFixed(0)}% ${d > 0 ? '늘었어요' : '줄었어요'}`, 'span', d > 0 ? 'up' : 'down'], ` (${F(best.b)} → ${F(best.a)})`);
+    }
+  }
+  const days = {}; for (const e of m.expenses) if (e.date) days[e.date] = (days[e.date] || 0) + toKRW(e.amount, e.cur);
+  const bigDay = Object.entries(days).sort((a,b) => b[1] - a[1])[0];
+  if (bigDay) add('📅', '가장 많이 쓴 날은 ', [`${Number(bigDay[0].slice(5,7))}/${Number(bigDay[0].slice(8))}`], ` · ${F(bigDay[1])}`);
+  add('🧾', `지출 ${m.expenses.length}건 · 하루 평균 `, [F(total / Math.max(1, elapsed))]);
+}
+
+// ===== 저축 목표 =====
+function renderGoals(v){
+  const box = $('goalList'); box.replaceChildren();
+  const goals = state.settings.goals || [];
+  if (!goals.length){ const d = document.createElement('div'); d.className = 'empty'; d.textContent = '여행 자금, 비상금처럼 모으고 싶은 목표를 만들어 보세요'; box.append(d); return; }
+  for (const g of goals){
+    const p = g.target > 0 ? g.saved / g.target * 100 : 0;
+    const r = document.createElement('button'); r.type = 'button'; r.className = 'goal' + (p >= 100 ? ' done' : '');
+    r.onclick = () => openGoalEdit(g.id);
+    const line = document.createElement('div'); line.className = 'catline';
+    const nm = document.createElement('span'); nm.textContent = (p >= 100 ? '🎉 ' : '🎯 ') + g.name;
+    const val = document.createElement('span'); val.className = 'v';
+    val.textContent = `${fmt(fromKRW(g.saved, v), v)} / ${fmt(fromKRW(g.target, v), v)} · ${p >= 100 ? '달성!' : p.toFixed(0) + '%'}`;
+    line.append(nm, val);
+    const track = document.createElement('div'); track.className = 'cattrack';
+    const bar = document.createElement('div'); bar.className = 'catbar';
+    bar.style.width = Math.min(100, p) + '%'; bar.style.background = 'var(--accent)';
+    track.append(bar); r.append(line, track); box.append(r);
+  }
 }
 
 // ===== 하루에 쓸 수 있는 돈 =====
@@ -1128,7 +1363,7 @@ function renderCatChart(m, v){
       const track = document.createElement('div'); track.className = 'cattrack';
       const bar = document.createElement('div'); bar.className = 'catbar';
       bar.style.width = Math.min(100, p) + '%';
-      bar.style.background = p >= 100 ? 'var(--bad)' : p >= 80 ? '#f2a600' : `var(--c-${c.id})`;
+      bar.style.background = p >= 100 ? 'var(--bad)' : p >= 80 ? '#f2a600' : c.color;
       track.append(bar); r.append(line, track); box.append(r);
       continue;
     }
@@ -1143,7 +1378,7 @@ function renderCatChart(m, v){
     line.append(nm, val);
     const track = document.createElement('div'); track.className = 'cattrack';
     const bar = document.createElement('div'); bar.className = 'catbar';
-    bar.style.width = (sums[c.id]/max*100) + '%'; bar.style.background = `var(--c-${c.id})`;
+    bar.style.width = (sums[c.id]/max*100) + '%'; bar.style.background = c.color;
     track.append(bar); r.append(line, track); box.append(r);
   }
 }
@@ -1165,7 +1400,7 @@ function renderTrend(v){
     let spent = 0, budget = 0;
     if (m){
       spent = m.expenses.reduce((s,x)=>s+toKRW(x.amount,x.cur), 0);
-      budget = toKRW(m.salary.amount, m.salary.cur) - m.fixed.reduce((s,x)=>s+toKRW(x.amount,x.cur), 0);
+      budget = incomeKRWOf(m) - m.fixed.reduce((s,x)=>s+toKRW(x.amount,x.cur), 0);
     }
     data.push({ k, spent: fromKRW(spent, v), budget: fromKRW(budget, v) });
   }
@@ -1372,6 +1607,243 @@ $('catBudgetForm').onsubmit = e => {
   $('catBudgetSheet').close(); render(); toast('예산을 저장했어요');
 };
 
+// ----- 다른 수입: 추가 / 수정 -----
+let editIncome = null;
+function setIncomeMode(id){
+  editIncome = id;
+  $('incomeSheetTitle').textContent = id ? '수입 수정' : '수입 추가';
+  $('incSubmit').textContent = id ? '저장하기' : '추가하기';
+  $('incDel').hidden = !id;
+}
+function openIncomeEdit(id){
+  const f = findItem('income', id); if (!f) return;
+  setIncomeMode(id);
+  $('incAmt').value = f.it.amount.toLocaleString('ko-KR'); $('incCur').value = f.it.cur; $('incName').value = f.it.name;
+  $('incomeSheet').showModal();
+}
+$('incDel').onclick = () => { const id = editIncome; $('incomeSheet').close(); deleteItem('income', id); };
+$('incomeForm').onsubmit = e => {
+  e.preventDefault();
+  const amount = parseAmt($('incAmt').value); if (!amount) return;
+  const data = { name:$('incName').value.trim(), amount, cur:$('incCur').value };
+  const f = editIncome && findItem('income', editIncome);
+  if (f){ Object.assign(f.it, data); save(f.k); }
+  else { const m = month(); (m.incomes = m.incomes || []).push({ id:uid(), ...data }); save(); }
+  $('incomeSheet').close(); render(); toast(f ? '수정했어요' : '수입을 추가했어요');
+};
+
+// ----- 자주 쓰는 지출 (최근 4개월에서 많이 쓴 순) -----
+function renderQuick(){
+  const box = $('expQuick'); box.replaceChildren();
+  const since = dstr(new Date(Date.now() - 120 * 864e5)), cnt = new Map();
+  for (const m of Object.values(state.months)) for (const e of m.expenses){
+    if ((e.date || '') < since || e.rec || String(e.id).startsWith('split-')) continue;
+    const k = `${e.name}|${e.amount}|${e.cur}`, o = cnt.get(k);
+    if (o){ o.n++; if ((e.date || '') > o.date){ o.date = e.date; o.cat = e.cat; } }
+    else cnt.set(k, { n:1, date:e.date || '', name:e.name, amount:e.amount, cur:e.cur, cat:e.cat });
+  }
+  const top = [...cnt.values()].sort((a,b) => b.n - a.n || b.date.localeCompare(a.date)).slice(0, 8);
+  box.hidden = !top.length;
+  for (const q of top){
+    const b = document.createElement('button'); b.type = 'button';
+    const strong = document.createElement('b'); strong.textContent = fmt(q.amount, q.cur);
+    b.append(`${catOf(q.cat).emoji} ${q.name}`, strong);
+    b.onclick = () => {
+      $('expAmt').value = q.amount.toLocaleString('ko-KR'); $('expCur').value = q.cur; $('expName').value = q.name;
+      const r = document.querySelector(`input[name=expCat][value="${catOf(q.cat).id}"]`); if (r) r.checked = true;
+    };
+    box.append(b);
+  }
+}
+
+// ----- 저축 목표 -----
+let editGoal = null;
+function setGoalMode(id){
+  editGoal = id;
+  $('goalSheetTitle').textContent = id ? '저축 목표 수정' : '새 저축 목표';
+  $('goalSubmit').textContent = id ? '저장하기' : '만들기';
+  $('goalDel').hidden = !id; $('goalAddRow').hidden = !id;
+  for (const k of ['goalName','goalTarget','goalSaved','goalAdd']) $(k).value = '';
+}
+function openGoalEdit(id){
+  const g = state.settings.goals.find(x => x.id === id); if (!g) return;
+  setGoalMode(id);
+  $('goalName').value = g.name; $('goalTarget').value = g.target.toLocaleString('ko-KR');
+  $('goalSaved').value = g.saved ? g.saved.toLocaleString('ko-KR') : '';
+  $('goalSheet').showModal();
+  setTimeout(() => $('goalAdd').focus(), 50);
+}
+$('goalDel').onclick = () => {
+  const g = state.settings.goals.find(x => x.id === editGoal); if (!g) return;
+  if (!confirm(`"${g.name}" 목표를 지울까요?`)) return;
+  state.settings.goals = state.settings.goals.filter(x => x.id !== editGoal); saveSettings();
+  $('goalSheet').close(); render(); toast('목표를 지웠어요');
+};
+$('goalForm').onsubmit = e => {
+  e.preventDefault();
+  const target = parseAmt($('goalTarget').value); if (!(target > 0)) return toast('목표 금액을 입력해 주세요');
+  const saved = Math.max(0, parseAmt($('goalSaved').value) + parseAmt($('goalAdd').value));
+  const data = { name:$('goalName').value.trim(), target, saved };
+  const g = editGoal && state.settings.goals.find(x => x.id === editGoal);
+  const wasDone = g && g.saved >= g.target;
+  if (g) Object.assign(g, data); else state.settings.goals.push({ id:uid(), ...data });
+  saveSettings(); $('goalSheet').close(); render();
+  toast(saved >= target && !wasDone ? `🎉 "${data.name}" 목표를 달성했어요!` : g ? '저장했어요' : '목표를 만들었어요');
+};
+
+// ----- 카테고리 관리 -----
+function catEditRow(c, isCustom){
+  const r = document.createElement('div'); r.className = 'r';
+  if (c.id) r.dataset.id = c.id;
+  r.dataset.custom = isCustom ? '1' : '';
+  if (c.color) r.dataset.color = c.color;
+  const emo = document.createElement('input'); emo.className = 'emo'; emo.value = c.emoji || ''; emo.maxLength = 8; emo.placeholder = '🙂';
+  emo.setAttribute('aria-label', '이모지');
+  const nm = document.createElement('input'); nm.className = 'nm'; nm.value = c.name || ''; nm.maxLength = 12; nm.placeholder = '카테고리 이름';
+  nm.setAttribute('aria-label', '카테고리 이름');
+  r.append(emo, nm);
+  if (isCustom){
+    const d = document.createElement('button'); d.type = 'button'; d.className = 'del'; d.textContent = '×'; d.title = '지우기';
+    d.setAttribute('aria-label', `${c.name || '새'} 카테고리 지우기`);
+    d.onclick = () => r.remove();
+    r.append(d);
+  } else { const sp = document.createElement('span'); sp.className = 'sp'; r.append(sp); }
+  return r;
+}
+function fillCatEdit(){
+  const box = $('catEditRows'); box.replaceChildren();
+  const customIds = new Set((state.settings.customCats || []).map(c => c.id));
+  for (const c of CATS) box.append(catEditRow(c, customIds.has(c.id)));
+}
+$('catAddRow').onclick = () => {
+  const r = catEditRow({}, true);
+  const rows = $('catEditRows'); rows.insertBefore(r, rows.lastElementChild);   // '기타' 위에
+  r.querySelector('.emo').focus();
+};
+$('catForm').onsubmit = e => {
+  e.preventDefault();
+  const edits = {}, custom = [], used = new Set((state.settings.customCats || []).map(c => c.color));
+  for (const r of $('catEditRows').children){
+    const emoji = r.querySelector('.emo').value.trim(), name = r.querySelector('.nm').value.trim();
+    if (r.dataset.custom){
+      if (!name) continue;
+      let color = r.dataset.color;
+      if (!color){ color = EXTRA_COLORS.find(x => !used.has(x)) || EXTRA_COLORS[custom.length % EXTRA_COLORS.length]; used.add(color); }
+      custom.push({ id: r.dataset.id || 'u' + uid(), name, emoji: emoji || '🏷️', color });
+    } else {
+      const base = BASE_CATS.find(c => c.id === r.dataset.id); if (!base) continue;
+      const ed = {};
+      if (name && name !== base.name) ed.name = name;
+      if (emoji && emoji !== base.emoji) ed.emoji = emoji;
+      if (Object.keys(ed).length) edits[base.id] = ed;
+    }
+  }
+  state.settings.catEdits = edits; state.settings.customCats = custom; saveSettings();
+  rebuildCats(); renderCatChips(); $('catSheet').close(); render(); toast('카테고리를 저장했어요');
+};
+
+// ----- 화면 밝기 (자동 / 라이트 / 다크) — 이 기기 + 꾸미기 동기화에 포함 -----
+function setMode(m, fromSync){
+  try { localStorage.setItem('gagyebu-mode', m); } catch(e){}
+  applyMode();
+  try { applyTheme(document.documentElement.dataset.theme || 'default'); } catch(e){}
+  document.querySelectorAll('#modeSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
+  if (!fromSync) try { scheduleDecoSave(); } catch(e){}
+}
+document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+{ let m = 'auto'; try { m = localStorage.getItem('gagyebu-mode') || 'auto'; } catch(e){} setMode(m, true); }
+
+// ----- 앱 잠금 (4자리 비밀번호, 이 기기에만 저장 — 화면 가림용) -----
+const LOCK_KEY = 'gagyebu-lock';
+const getLock = () => { try { return JSON.parse(localStorage.getItem(LOCK_KEY)); } catch(e){ return null; } };
+async function hashPin(pin, salt){
+  const data = new TextEncoder().encode(salt + ':' + pin);
+  if (window.crypto && crypto.subtle){
+    const h = await crypto.subtle.digest('SHA-256', data);
+    return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  let x = 2166136261; for (const b of data){ x ^= b; x = Math.imul(x, 16777619) >>> 0; } return 'f' + x.toString(16);
+}
+let lockMode = null, pinBuf = '', pinFirst = '', hiddenAt = 0;
+function showLock(mode){
+  lockMode = mode; pinBuf = ''; pinFirst = '';
+  document.querySelectorAll('dialog[open]').forEach(d => d.close());   // 열린 팝업이 잠금 화면 위로 올라오지 않게
+  $('lockTitle').textContent = mode === 'unlock' ? '비밀번호를 입력해 주세요' : mode === 'off' ? '지금 비밀번호를 입력해 주세요' : '새 비밀번호 4자리';
+  $('lockMsg').textContent = ''; $('lockMsg').classList.remove('err');
+  $('lockForgot').hidden = mode !== 'unlock'; $('lockCancel').hidden = mode === 'unlock';
+  $('lock').classList.add('show'); drawDots();
+}
+function hideLock(){ lockMode = null; pinBuf = ''; $('lock').classList.remove('show'); document.documentElement.classList.remove('locked'); }
+function drawDots(){ [...$('pinDots').children].forEach((d, i) => d.classList.toggle('on', i < pinBuf.length)); }
+function pinError(msg){
+  pinBuf = ''; drawDots(); $('lockMsg').textContent = msg; $('lockMsg').classList.add('err');
+  $('pinDots').classList.remove('shake'); void $('pinDots').offsetWidth; $('pinDots').classList.add('shake');
+}
+async function pinDone(){
+  const pin = pinBuf, lk = getLock();
+  if (lockMode === 'unlock' || lockMode === 'off'){
+    if (!lk || await hashPin(pin, lk.salt) === lk.hash){
+      if (lockMode === 'off'){ try { localStorage.removeItem(LOCK_KEY); } catch(e){} toast('앱 잠금을 껐어요'); renderLockState(); }
+      hideLock();
+    } else pinError('비밀번호가 달라요');
+  } else if (lockMode === 'set'){
+    if (!pinFirst){ pinFirst = pin; pinBuf = ''; drawDots(); $('lockTitle').textContent = '한 번 더 입력해 주세요'; $('lockMsg').textContent = ''; }
+    else if (pin !== pinFirst){ pinFirst = ''; $('lockTitle').textContent = '새 비밀번호 4자리'; pinError('두 번 입력한 비밀번호가 달라요. 다시 해주세요'); }
+    else {
+      const salt = uid() + uid();
+      try { localStorage.setItem(LOCK_KEY, JSON.stringify({ salt, hash: await hashPin(pin, salt) })); } catch(e){}
+      hideLock(); renderLockState(); toast('앱 잠금을 켰어요');
+    }
+  }
+}
+function pinKey(k){
+  if (!lockMode) return;
+  if (k === 'back'){ pinBuf = pinBuf.slice(0, -1); drawDots(); return; }
+  if (pinBuf.length >= 4) return;
+  pinBuf += k; drawDots();
+  if (pinBuf.length === 4) setTimeout(pinDone, 120);
+}
+for (const k of ['1','2','3','4','5','6','7','8','9','','0','back']){
+  const b = document.createElement('button'); b.type = 'button';
+  if (!k){ b.className = 'fn'; b.disabled = true; b.style.visibility = 'hidden'; }
+  else if (k === 'back'){ b.className = 'fn'; b.textContent = '지우기'; b.setAttribute('aria-label', '한 글자 지우기'); }
+  else b.textContent = k;
+  b.onclick = () => pinKey(k);
+  $('pinPad').append(b);
+}
+document.addEventListener('keydown', e => {
+  if (!lockMode) return;
+  if (/^[0-9]$/.test(e.key)){ e.preventDefault(); pinKey(e.key); }
+  else if (e.key === 'Backspace'){ e.preventDefault(); pinKey('back'); }
+});
+$('lockCancel').onclick = hideLock;
+$('lockForgot').onclick = async () => {
+  const msg = user
+    ? '이 기기에서 로그아웃하고 저장된 가계부를 지운 뒤 잠금을 풀어요. 다시 로그인하면 클라우드에서 불러와요. 계속할까요?'
+    : '로그인하지 않아서, 잠금을 풀면 이 기기의 가계부 데이터가 모두 지워지고 되돌릴 수 없어요. 계속할까요?';
+  if (!confirm(msg)) return;
+  try { if (sb) await sb.auth.signOut(); } catch(e){}
+  try {
+    for (const k of Object.keys(localStorage)) if (k === KEY || k === LOCK_KEY || k.startsWith('sb-')) localStorage.removeItem(k);
+  } catch(e){}
+  location.reload();
+};
+function renderLockState(){
+  const on = !!getLock();
+  $('lockState').textContent = on ? '켜짐' : '꺼짐';
+  $('lockSet').textContent = on ? '비밀번호 바꾸기' : '비밀번호 설정';
+  $('lockOff').hidden = !on;
+}
+$('lockSet').onclick = () => { $('settings').close(); showLock('set'); };
+$('lockOff').onclick = () => { $('settings').close(); showLock('off'); };
+renderLockState();
+if (getLock()) showLock('unlock'); else document.documentElement.classList.remove('locked');
+// 1분 넘게 다른 앱에 있다가 돌아오면 다시 잠금
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden){ hiddenAt = Date.now(); return; }
+  if (getLock() && !lockMode && hiddenAt && Date.now() - hiddenAt > 60000) showLock('unlock');
+});
+
 $('viewCur').onchange = () => { state.viewCur = $('viewCur').value; saveLocal(); render(); };
 
 async function fetchRates(){
@@ -1392,8 +1864,9 @@ $('copyPrev').onclick = () => {
   const prev = state.months[shiftMonth(cur,-1)];
   if (!prev){ alert('지난달 데이터가 없어요.'); return; }
   const m = month();
-  if ((m.fixed.length || m.salary.amount) && !confirm('이번 달 수입과 고정 지출을 지난달 값으로 바꿀까요?')) return;
+  if ((m.fixed.length || m.salary.amount || (m.incomes || []).length) && !confirm('이번 달 수입과 고정 지출을 지난달 값으로 바꿀까요?')) return;
   m.salary = {...prev.salary};
+  m.incomes = (prev.incomes || []).map(x=>({...x, id:uid()}));
   m.fixed = prev.fixed.map(x=>({...x, id:uid()}));
   save(); render();
 };
@@ -1404,9 +1877,10 @@ $('csvBtn').onclick = () => {
   const text = s => /^[=+\-@\t\r]/.test(s) ? "'" + s : s;          // 엑셀 수식으로 실행되지 않게
   for (const k of Object.keys(state.months).sort()){
     const m = state.months[k], ml = `${k.slice(0,4)}년 ${Number(k.slice(5))}월`;
-    if (!m.salary.amount && !m.fixed.length && !m.expenses.length) continue;
+    if (!m.salary.amount && !(m.incomes || []).length && !m.fixed.length && !m.expenses.length) continue;
     const krw = (a, c) => Math.round(toKRW(a, c));
-    if (m.salary.amount) rows.push([ml,'수입','','','수입','', m.salary.amount, m.salary.cur, krw(m.salary.amount, m.salary.cur)]);
+    if (m.salary.amount) rows.push([ml,'수입','','','월급','', m.salary.amount, m.salary.cur, krw(m.salary.amount, m.salary.cur)]);
+    for (const x of m.incomes || []) rows.push([ml,'수입','','', text(x.name),'', x.amount, x.cur, krw(x.amount, x.cur)]);
     for (const x of m.fixed) rows.push([ml,'고정 지출','','', text(x.name),'', x.amount, x.cur, krw(x.amount, x.cur)]);
     for (const x of [...m.expenses].sort((a,b)=>(a.date||'').localeCompare(b.date||'')))
       rows.push([ml,'지출', x.date || '', catOf(x.cat).name, text(x.name), text(x.memo || ''), x.amount, x.cur, krw(x.amount, x.cur)]);
@@ -1433,6 +1907,7 @@ $('importFile').onchange = async e => {
     const now = Date.now();
     for (const m of Object.values(state.months)) m.updatedAt = now; // 가져온 데이터가 클라우드보다 우선
     state.settings.updatedAt = now;
+    rebuildCats(); renderCatChips();
     save(null); render();
   } catch(_){ alert('올바른 백업 파일이 아니에요.'); }
   e.target.value = '';
@@ -1499,6 +1974,7 @@ async function sync(){
     if (error) throw error;
     const remote = data && data.data;
     if (remote) state = mergeStates(state, remote);   // await 이후의 최신 state와 병합
+    rebuildCats(); renderCatChips();                   // 다른 기기에서 카테고리를 바꿨을 수 있음
     applyRecurring();                                  // 합친 뒤 빠진 반복 지출 채우기
     saveLocal(); render();
     const payload = { months: state.months, rates: state.rates, ratesUpdated: state.ratesUpdated, settings: state.settings };
@@ -1557,7 +2033,7 @@ function initAuth(){
     await sync();
     if ($('syncStatus').classList.contains('err') && !confirm('마지막 변경이 클라우드에 저장되지 않았어요. 그래도 로그아웃할까요?')) return;
     await sb.auth.signOut();
-    state = freshState(); saveLocal(); render();
+    state = freshState(); saveLocal(); rebuildCats(); renderCatChips(); render();
   };
   // 인터넷이 다시 연결되면 오프라인 동안 입력한 것 바로 올리기
   window.addEventListener('online', () => { if (user) sync(); });
@@ -2008,6 +2484,19 @@ $('tripExpForm').onsubmit = async e => {
   await loadTrip(trip.id); renderSplit();
 };
 // 내 몫을 개인 가계부(이번 달 '여행' 지출)에 넣기 — 다시 누르면 금액만 갱신
+// 정산 결과를 카톡에 붙여넣을 수 있는 글로
+$('shareSettleBtn').onclick = () => {
+  if (!trip) return;
+  if (!te.length) return toast('아직 지출이 없어요');
+  const s = settle(), C = trip.currency;
+  const lines = [`[${trip.name}] 정산`, `총 지출 ${fmt(roundC(s.total, C), C)} · ${tm.length}명`, ''];
+  if (!s.moves.length) lines.push('모두 정산됐어요 🎉');
+  else { lines.push('💸 이렇게 보내주세요'); for (const mv of s.moves) lines.push(`${memberName(mv.from)} → ${memberName(mv.to)}  ${fmt(mv.amount, C)}`); }
+  lines.push('', '👤 각자 쓴 몫');
+  for (const m of tm) lines.push(`${m.display_name}  ${fmt(roundC(s.owe[m.id] || 0, C), C)} (낸 돈 ${fmt(roundC(s.paid[m.id] || 0, C), C)})`);
+  lines.push('', '— 월급 가계부에서 계산했어요');
+  shareOrCopy(`${trip.name} 정산`, lines.join('\n'));
+};
 $('toBudgetBtn').onclick = () => {
   const me = myMember(); if (!me) return;
   const C = trip.currency, share = roundC(settle().owe[me.id], C), id = 'split-' + trip.id;
@@ -2029,9 +2518,10 @@ $('toBudgetBtn').onclick = () => {
 // 로그인 상태에서 꾸미기를 바꾸면 1.5초 뒤 계정에 자동 저장 (마지막으로 바꾼 기기의 꾸미기가 남음)
 let decoTimer = null, decoSuppress = false;
 async function uploadDeco(){
-  let theme = 'default'; try { theme = localStorage.getItem('gagyebu-theme') || 'default'; } catch(e){}
+  let theme = 'default', mode = 'auto';
+  try { theme = localStorage.getItem('gagyebu-theme') || 'default'; mode = localStorage.getItem('gagyebu-mode') || 'auto'; } catch(e){}
   const { image, ...rest } = bg;
-  const { error } = await sb.from('user_prefs').upsert({ user_id: user.id, settings: { theme, ...rest }, image: image || null, updated_at: new Date().toISOString() });
+  const { error } = await sb.from('user_prefs').upsert({ user_id: user.id, settings: { theme, mode, ...rest }, image: image || null, updated_at: new Date().toISOString() });
   if (error) throw error;
 }
 function scheduleDecoSave(){
@@ -2060,11 +2550,12 @@ $('decoLoad').onclick = async () => {
   const { data, error } = await sb.from('user_prefs').select('*').eq('user_id', user.id).maybeSingle();
   if (error) return sbErr(error);
   if (!data) return toast('저장된 꾸미기가 없어요. 다른 기기에서 먼저 저장해 주세요');
-  const { theme, ...rest } = data.settings || {};
+  const { theme, mode, ...rest } = data.settings || {};
   bg = { ...BG_DEFAULT, ...rest, image: data.image || null };
   decoSuppress = true;   // 불러온 걸 다시 올리지 않게
   try {
     if (!saveBg()){ bg.image = null; saveBg(); toast('사진이 커서 이 기기에는 못 넣었어요'); }
+    if (mode) setMode(mode, true);
     applyTheme(theme || 'default'); applyBg();
   } finally { decoSuppress = false; }
   toast('꾸미기를 불러왔어요');
@@ -2082,6 +2573,10 @@ document.querySelectorAll('[data-open]').forEach(btn => btn.addEventListener('cl
   if (d.id === 'expSheet'){ setExpMode(null); $('expDate').value = defaultExpDate(); $('expAmt').value = ''; $('expName').value = ''; $('expMemo').value = ''; }
   if (d.id === 'fixedSheet'){ setFixedMode(null); $('fixedAmt').value = ''; $('fixedName').value = ''; }
   if (d.id === 'catBudgetSheet') fillCatBudget();
+  if (d.id === 'expSheet') renderQuick();
+  if (d.id === 'incomeSheet'){ setIncomeMode(null); $('incAmt').value = ''; $('incName').value = ''; }
+  if (d.id === 'goalSheet') setGoalMode(null);
+  if (d.id === 'catSheet') fillCatEdit();
   if (d.id === 'tripExpSheet' && !$('teDate').value) $('teDate').value = todayStr();
   d.showModal();
   const amt = d.querySelector('.bigamt'); if (amt) setTimeout(() => amt.focus(), 50);   // 바로 금액 입력
