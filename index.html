@@ -202,13 +202,20 @@ dialog.sheet .card{background:var(--card)}
 /* ===== 입력 팝업 ===== */
 dialog.sheet.small{width:min(480px,calc(100% - 32px));background:var(--card)}   /* 흰 바탕 → 회색 입력칸이 잘 보임 */
 .sheetform .amtrow input.bigamt{flex:1 1 0;width:0;min-width:0}
+/* 폰: 입력 팝업도 화면 가로 전체를 채우는 바닥 시트 (왼쪽으로 쏠리지 않게) */
+@media (max-width:640px){
+  dialog.sheet.small{width:100%;max-width:100%;left:0;right:0}
+}
+/* 아이폰 날짜칸 글자를 가운데가 아니라 왼쪽으로 */
+.daterow input{text-align:left}
+.daterow input::-webkit-date-and-time-value{text-align:left}
 .addrow{display:block;width:100%;background:var(--accent-soft);color:var(--accent);font-weight:600;padding:14px;border-radius:14px}
 .addbig{display:block;width:100%;margin:0 0 12px;padding:16px;font-size:17px;border-radius:18px}
 .sheetform{display:grid;gap:14px;padding:4px 20px 24px}
 .sheetform input:not([type=radio]):not([type=checkbox]), .sheetform select{width:100%}
 .amtrow{display:flex;gap:10px;align-items:center}
-.amtrow .bigamt{flex:1;min-width:0;font-size:28px;font-weight:700;text-align:left;padding:12px 14px}
-.amtrow .bigamt::placeholder{font-weight:600}
+.amtrow .bigamt{flex:1;min-width:0;font-size:16px;font-weight:700;text-align:left}   /* 다른 입력칸과 같은 크기 */
+.amtrow .bigamt::placeholder{font-weight:400}
 .amtrow select{flex:0 0 120px;width:120px;padding-left:10px;padding-right:6px;font-size:16px}
 .daterow{display:flex;align-items:center;gap:12px}
 .daterow span{flex:none;color:var(--sub);font-size:14px;width:40px}
