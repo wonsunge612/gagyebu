@@ -8,10 +8,17 @@
 :root{
   --bg:#f5f6f8; --card:#fff; --text:#1c1f24; --muted:#6b7280; --line:#e5e7eb;
   --accent:#2f6fed; --accent-soft:#e8f0fe; --good:#14894a; --bad:#d23b3b; --input:#fff;
+  --grid:#e7e7e7; --axis:#c2c2c2;
+  /* 카테고리 색 (색맹 안전 순서로 고정) */
+  --c-food:#257de0; --c-cafe:#f47230; --c-trans:#00b894; --c-shop:#f2a600; --c-life:#ee7fac;
+  --c-med:#008a17; --c-fun:#6a4ce2; --c-trip:#ec4647; --c-etc:#9a9a9a;
 }
 @media (prefers-color-scheme: dark){
   :root{ --bg:#121417; --card:#1c1f24; --text:#e8eaed; --muted:#9aa0a6; --line:#2d3239;
-    --accent:#6b9bff; --accent-soft:#1f2a40; --good:#4cc38a; --bad:#ff6b6b; --input:#15181c; }
+    --accent:#6b9bff; --accent-soft:#1f2a40; --good:#4cc38a; --bad:#ff6b6b; --input:#15181c;
+    --grid:#30343a; --axis:#474d55;
+    --c-food:#338ced; --c-cafe:#e76624; --c-trans:#00a888; --c-shop:#d28e05; --c-life:#e24d8b;
+    --c-med:#0aac23; --c-fun:#9887ef; --c-trip:#eb6263; --c-etc:#7d7d7d; }
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);
@@ -19,7 +26,7 @@ body{margin:0;background:var(--bg);color:var(--text);
   font-size:15px;line-height:1.45;padding-bottom:130px}
 .wrap{max-width:720px;margin:0 auto;padding:16px}
 h1{font-size:20px;margin:4px 0 14px}
-h2{font-size:15px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+h2{font-size:15px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 input,select,button{font:inherit;color:var(--text)}
@@ -67,6 +74,30 @@ button.google{background:#fff;color:#1f1f1f;border:1px solid #dadce0}
 .rates input{width:100%;text-align:right;padding:6px 8px}
 details summary{cursor:pointer;font-weight:600}
 [hidden]{display:none!important}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+button.chip{padding:3px 10px;font-size:13px;color:var(--text)}
+/* 카테고리 막대 */
+.catrow{display:block;width:100%;background:transparent;color:var(--text);text-align:left;font-weight:400;padding:7px 0;border-radius:0}
+.catrow+.catrow{border-top:1px solid var(--line)}
+.catrow.dim{opacity:.4}
+.catline{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.catline .v{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.catrow.on .catline{font-weight:700}
+.cattrack{height:10px;margin-top:5px}
+.catbar{height:100%;border-radius:0 4px 4px 0;min-width:3px;transition:width .3s}
+/* 6개월 추이 */
+.legend{display:flex;gap:12px;font-size:12px;color:var(--muted);font-weight:400}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.legend i.ln{height:2px;width:14px;border-radius:0;background:var(--text);vertical-align:3px}
+.chartwrap{position:relative}
+.chartwrap svg{width:100%;height:auto;display:block;touch-action:manipulation}
+.chartwrap svg text{fill:var(--muted);font-size:12px;font-family:inherit}
+.chartwrap .hit{fill:transparent;cursor:pointer}
+.chartwrap .hit:hover{fill:var(--text);fill-opacity:.05}
+.tip{position:absolute;top:0;background:var(--card);border:1px solid var(--line);border-radius:9px;
+  padding:8px 10px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.12);pointer-events:none;white-space:nowrap;line-height:1.6}
+.tip b{font-size:13px}
+.tip span{font-variant-numeric:tabular-nums}
 </style>
 <!-- Supabase (로그인 + 동기화) -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -128,9 +159,10 @@ details summary{cursor:pointer;font-weight:600}
 
   <!-- 3. 지출 -->
   <section class="card">
-    <h2>③ 쓴 돈</h2>
+    <h2>③ 쓴 돈 <button type="button" class="ghost chip" id="filterChip" hidden></button></h2>
     <form class="row" id="expForm">
       <input id="expDate" type="date" style="flex:0 1 150px">
+      <select id="expCat" style="flex:0 1 130px"></select>
       <input id="expName" class="grow" placeholder="내용 (예: 점심)" required>
       <input id="expAmt" class="amt" inputmode="decimal" placeholder="금액" required>
       <select id="expCur" class="cur"></select>
@@ -140,6 +172,24 @@ details summary{cursor:pointer;font-weight:600}
     <div class="total"><span>지출 합계</span><span id="expTotal"></span></div>
     <div class="bar"><div id="spendBar" style="width:0"></div></div>
     <div class="muted" id="spendPct" style="margin-top:4px"></div>
+  </section>
+
+  <!-- 카테고리별 지출 -->
+  <section class="card">
+    <h2>📊 카테고리별 지출 <span class="muted">누르면 그 항목만 보기</span></h2>
+    <div id="catChart"></div>
+  </section>
+
+  <!-- 최근 6개월 -->
+  <section class="card">
+    <h2>📈 최근 6개월
+      <span class="legend"><span><i style="background:var(--accent)"></i>지출</span><span><i class="ln"></i>쓸 수 있는 돈</span></span>
+    </h2>
+    <div class="chartwrap">
+      <svg id="trend" viewBox="0 0 600 210" role="img" aria-label="최근 6개월 지출과 쓸 수 있는 돈"></svg>
+      <div class="tip" id="trendTip" hidden></div>
+    </div>
+    <div class="muted" style="margin-top:4px">막대를 누르면 그 달로 이동해요</div>
   </section>
 
   <!-- 환율 -->
@@ -200,6 +250,21 @@ const DEFAULT_RATES = { KRW:1, USD:1400, JPY:9.3, EUR:1550, CNY:195, GBP:1800, T
   VND:0.055, THB:41, PHP:24, SGD:1070, AUD:920, CAD:1010, CHF:1650 };
 const QUICK_VIEW = ['USD','JPY','EUR'];
 
+// ===== 지출 카테고리 (색은 CSS --c-<id>) =====
+const CATS = [
+  {id:'food',  name:'식비',      emoji:'🍚'},
+  {id:'cafe',  name:'카페·간식', emoji:'☕'},
+  {id:'trans', name:'교통',      emoji:'🚌'},
+  {id:'shop',  name:'쇼핑',      emoji:'🛍️'},
+  {id:'life',  name:'생활',      emoji:'🏠'},
+  {id:'med',   name:'의료',      emoji:'💊'},
+  {id:'fun',   name:'문화·여가', emoji:'🎬'},
+  {id:'trip',  name:'여행',      emoji:'✈️'},
+  {id:'etc',   name:'기타',      emoji:'📦'},
+];
+const catOf = id => CATS.find(c => c.id === id) || CATS[CATS.length-1];
+let catFilter = null;
+
 // ===== 상태 & 로컬 저장 =====
 const KEY = 'salary-budget-v1';
 const freshState = () => ({ months:{}, rates:{...DEFAULT_RATES}, ratesUpdated:null, viewCur:'KRW' });
@@ -244,6 +309,7 @@ const $ = id => document.getElementById(id);
 document.querySelectorAll('select.cur').forEach(sel => {
   for (const [code,label] of Object.entries(CURRENCIES)) sel.add(new Option(label, code));
 });
+for (const c of CATS) $('expCat').add(new Option(`${c.emoji} ${c.name}`, c.id));
 
 // ===== 렌더 =====
 function renderList(ul, items, withDate){
@@ -252,7 +318,10 @@ function renderList(ul, items, withDate){
   for (const it of items){
     const li = document.createElement('li');
     if (withDate){ const d=document.createElement('span'); d.className='date'; d.textContent = it.date ? it.date.slice(5).replace('-','/') : ''; li.append(d); }
-    const n = document.createElement('span'); n.className='name'; n.textContent = it.name; n.title = it.name;
+    const cat = withDate ? catOf(it.cat) : null;
+    if (cat){ const dot=document.createElement('span'); dot.className='dot'; dot.style.background=`var(--c-${cat.id})`; dot.title=cat.name; li.append(dot); }
+    const n = document.createElement('span'); n.className='name';
+    n.textContent = cat ? `${cat.emoji} ${it.name}` : it.name; n.title = cat ? `${cat.name} · ${it.name}` : it.name;
     const v = document.createElement('span'); v.className='val'; v.textContent = fmt(it.amount, it.cur);
     if (it.cur !== 'KRW'){ const s=document.createElement('span'); s.className='sub'; s.textContent='≈ '+fmt(toKRW(it.amount,it.cur),'KRW'); v.append(s); }
     const b = document.createElement('button'); b.className='del'; b.textContent='×'; b.title='삭제';
@@ -285,8 +354,11 @@ function render(){
   $('afterFixed').className = 'big' + (afterFixed<0?' neg':'');
   $('afterFixedOthers').textContent = others(afterFixed, v);
 
-  const exps = [...m.expenses].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const exps = m.expenses.filter(x => !catFilter || catOf(x.cat).id === catFilter)
+    .sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   renderList($('expList'), exps, true);
+  $('filterChip').hidden = !catFilter;
+  if (catFilter){ const c = catOf(catFilter); $('filterChip').textContent = `${c.emoji} ${c.name}만 보는 중 ✕`; }
   const expKRW = m.expenses.reduce((s,x)=>s+toKRW(x.amount,x.cur),0);
   $('expTotal').textContent = fmt(expKRW,'KRW');
   const pct = afterFixed>0 ? Math.min(100, expKRW/afterFixed*100) : (expKRW>0?100:0);
@@ -300,7 +372,109 @@ function render(){
   $('finalLeft').className = 'big ' + (left<0?'neg':'pos');
   $('finalOthers').textContent = others(left, v);
 
+  renderCatChart(m, v);
+  renderTrend(v);
   renderRates();
+}
+
+// ===== 카테고리별 지출 (가로 막대, 큰 순서) =====
+function renderCatChart(m, v){
+  const box = $('catChart'); box.replaceChildren();
+  const sums = {};
+  for (const e of m.expenses){ const id = catOf(e.cat).id; sums[id] = (sums[id]||0) + toKRW(e.amount, e.cur); }
+  const total = Object.values(sums).reduce((a,b)=>a+b, 0);
+  const rows = CATS.filter(c => sums[c.id] > 0).sort((a,b) => sums[b.id] - sums[a.id]);
+  if (!rows.length){ const d=document.createElement('div'); d.className='empty'; d.textContent='지출을 입력하면 여기에 카테고리별로 보여요'; box.append(d); return; }
+  const max = sums[rows[0].id];
+  for (const c of rows){
+    const r = document.createElement('button'); r.type = 'button';
+    r.className = 'catrow' + (catFilter===c.id ? ' on' : '') + (catFilter && catFilter!==c.id ? ' dim' : '');
+    r.setAttribute('aria-pressed', catFilter===c.id);
+    r.onclick = () => { catFilter = catFilter===c.id ? null : c.id; render(); };
+    const line = document.createElement('div'); line.className = 'catline';
+    const nm = document.createElement('span'); nm.textContent = `${c.emoji} ${c.name}`;
+    const val = document.createElement('span'); val.className = 'v';
+    val.textContent = `${fmt(fromKRW(sums[c.id], v), v)} · ${(sums[c.id]/total*100).toFixed(0)}%`;
+    line.append(nm, val);
+    const track = document.createElement('div'); track.className = 'cattrack';
+    const bar = document.createElement('div'); bar.className = 'catbar';
+    bar.style.width = (sums[c.id]/max*100) + '%'; bar.style.background = `var(--c-${c.id})`;
+    track.append(bar); r.append(line, track); box.append(r);
+  }
+}
+
+// ===== 최근 6개월 추이 (지출 막대 + 쓸 수 있는 돈 기준선) =====
+function fmtCompact(n, c){
+  try { return new Intl.NumberFormat('ko-KR',{style:'currency',currency:c,notation:'compact',maximumFractionDigits:1}).format(n); }
+  catch(e){ return String(Math.round(n)); }
+}
+function niceCeil(x){ const p = Math.pow(10, Math.floor(Math.log10(x))); const f = x/p;
+  return (f<=1?1 : f<=2?2 : f<=2.5?2.5 : f<=5?5 : 10) * p; }
+
+function renderTrend(v){
+  const svg = $('trend'), tip = $('trendTip'), NS = 'http://www.w3.org/2000/svg';
+  const W=600, H=210, L=56, R=8, T=12, B=28;
+  const data = [];
+  for (let i=5; i>=0; i--){
+    const k = shiftMonth(cur, -i), m = state.months[k];
+    let spent = 0, budget = 0;
+    if (m){
+      spent = m.expenses.reduce((s,x)=>s+toKRW(x.amount,x.cur), 0);
+      budget = toKRW(m.salary.amount, m.salary.cur) - m.fixed.reduce((s,x)=>s+toKRW(x.amount,x.cur), 0);
+    }
+    data.push({ k, spent: fromKRW(spent, v), budget: fromKRW(budget, v) });
+  }
+  const top = niceCeil(Math.max(1, ...data.map(d => Math.max(d.spent, d.budget))));
+  const y = val => T + (H-T-B) * (1 - Math.max(0, val)/top);
+  const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag);
+    for (const [a,b] of Object.entries(attrs)) e.setAttribute(a, b); if (text != null) e.textContent = text; return e; };
+  svg.replaceChildren();
+
+  // 눈금선 (0, 절반, 최대)
+  for (const t of [0, top/2, top]){
+    svg.append(el('line', { x1:L, x2:W-R, y1:y(t), y2:y(t), stroke: t===0 ? 'var(--axis)' : 'var(--grid)', 'stroke-width':1 }));
+    svg.append(el('text', { x:L-8, y:y(t)+4, 'text-anchor':'end' }, t===0 ? '0' : fmtCompact(t, v)));
+  }
+  const slot = (W-L-R) / data.length, bw = Math.min(40, slot*0.5);
+  data.forEach((d, i) => {
+    const cx = L + slot*i + slot/2, x0 = cx - bw/2, yb = y(0), yt = y(d.spent), r = Math.min(4, (yb-yt)/2);
+    if (d.spent > 0){
+      // 위쪽만 둥근 막대
+      svg.append(el('path', { fill:'var(--accent)', 'fill-opacity': d.k===cur ? 1 : 0.55,
+        d:`M${x0},${yb} V${yt+r} Q${x0},${yt} ${x0+r},${yt} H${x0+bw-r} Q${x0+bw},${yt} ${x0+bw},${yt+r} V${yb} Z` }));
+    }
+    if (d.budget > 0){
+      svg.append(el('line', { x1:x0-6, x2:x0+bw+6, y1:y(d.budget), y2:y(d.budget), stroke:'var(--text)', 'stroke-width':2, 'stroke-linecap':'round' }));
+    }
+    const lbl = el('text', { x:cx, y:H-8, 'text-anchor':'middle' }, `${Number(d.k.slice(5))}월`);
+    if (d.k === cur){ lbl.style.fill = 'var(--text)'; lbl.style.fontWeight = '700'; }
+    svg.append(lbl);
+
+    // 넓은 터치/호버 영역
+    const hit = el('rect', { class:'hit', x:L+slot*i, y:T, width:slot, height:H-T-B+20, rx:6 });
+    const show = () => {
+      const left = d.budget - d.spent;
+      tip.innerHTML = '';
+      const rows = [[`${d.k.slice(0,4)}년 ${Number(d.k.slice(5))}월`, null, true],
+        ['지출', fmt(d.spent, v)], ['쓸 수 있는 돈', d.budget>0 ? fmt(d.budget, v) : '미입력']];
+      if (d.budget > 0) rows.push([left >= 0 ? '남음' : '초과', fmt(Math.abs(left), v)]);
+      for (const [a, b, bold] of rows){
+        const div = document.createElement('div');
+        if (bold){ const s=document.createElement('b'); s.textContent=a; div.append(s); }
+        else { div.append(a + '  '); const s=document.createElement('span'); s.textContent=b; div.append(s); }
+        tip.append(div);
+      }
+      tip.hidden = false;
+      const pct = cx / W * 100;
+      tip.style.left = pct + '%';
+      tip.style.transform = i === 0 ? 'translateX(-20%)' : i === data.length-1 ? 'translateX(-80%)' : 'translateX(-50%)';
+    };
+    hit.addEventListener('pointerenter', show);
+    hit.addEventListener('pointerleave', () => { tip.hidden = true; });
+    hit.addEventListener('click', () => { tip.hidden = true; if (d.k !== cur){ cur = d.k; catFilter = null; render(); } });
+    const title = el('title', {}, `${Number(d.k.slice(5))}월 지출 ${fmt(d.spent, v)}`); hit.append(title);
+    svg.append(hit);
+  });
 }
 
 function renderRates(){
@@ -319,8 +493,9 @@ function renderRates(){
 }
 
 // ===== 이벤트 =====
-$('prevM').onclick = () => { cur = shiftMonth(cur,-1); render(); };
-$('nextM').onclick = () => { cur = shiftMonth(cur, 1); render(); };
+$('prevM').onclick = () => { cur = shiftMonth(cur,-1); catFilter = null; render(); };
+$('nextM').onclick = () => { cur = shiftMonth(cur, 1); catFilter = null; render(); };
+$('filterChip').onclick = () => { catFilter = null; render(); };
 
 $('salaryAmt').addEventListener('input', () => { month().salary.amount = parseAmt($('salaryAmt').value); save(); render(); });
 $('salaryAmt').addEventListener('blur', render);
@@ -343,7 +518,7 @@ $('expDate').value = todayStr();
 $('expForm').onsubmit = e => {
   e.preventDefault();
   const amount = parseAmt($('expAmt').value); if (!amount) return;
-  month().expenses.push({ id:uid(), date:$('expDate').value, name:$('expName').value.trim(), amount, cur:$('expCur').value });
+  month().expenses.push({ id:uid(), date:$('expDate').value, cat:$('expCat').value, name:$('expName').value.trim(), amount, cur:$('expCur').value });
   state.lastExpCur = $('expCur').value;
   $('expName').value=''; $('expAmt').value=''; $('expName').focus(); save(); render();
 };
