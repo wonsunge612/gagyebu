@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>월급 가계부</title>
 <!-- 홈 화면에 추가(웹앱)용 -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -53,6 +53,9 @@ html[data-theme="pink"] h1, html[data-theme="pink"] .monthnav .m{color:var(--acc
 
 /* ===== 기본 ===== */
 *{box-sizing:border-box}
+/* 확대 막기: 두 번 탭 + 두 손가락 벌리기 모두 (스크롤만 허용) */
+html,body{touch-action:pan-x pan-y}
+button,a,input,select,label,summary,.catrow,.chartwrap{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--text);
   font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   font-size:16px;line-height:1.5;letter-spacing:-0.01em;padding-bottom:150px;-webkit-font-smoothing:antialiased}
@@ -86,7 +89,10 @@ button.ghost{background:var(--input);color:var(--sub);font-weight:500}
 button.del{background:transparent;color:var(--muted);padding:6px 8px;font-size:18px;line-height:1;border-radius:8px}
 button.del:hover{color:var(--bad);filter:none}
 button.chip{background:var(--accent-soft);color:var(--accent);padding:5px 12px;font-size:13px;border-radius:999px}
-button.kakao{background:#FEE500;color:#191919}
+/* 소셜 로그인 버튼 (각 사 가이드: 카카오 노랑+검정 말풍선, 구글 흰 바탕+컬러 G) */
+button.kakao, button.google{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button.kakao svg, button.google svg{flex:none}
+button.kakao{background:#FEE500;color:rgba(0,0,0,.85)}
 button.google{background:#fff;color:#1f1f1f;box-shadow:inset 0 0 0 1px #dadce0}
 
 /* 상단 */
@@ -137,6 +143,8 @@ button.google{background:#fff;color:#1f1f1f;box-shadow:inset 0 0 0 1px #dadce0}
   .hide-sm{display:none}
   body{padding-bottom:110px}
   select.cur{flex:0 1 128px;width:128px}
+  /* 아이폰은 16px보다 작은 입력칸을 누르면 화면을 자동 확대함 → 모두 16px로 */
+  html .footer select, html .rates input, html input, html select{font-size:16px}
   .card{padding:20px 18px}
 }
 
@@ -183,7 +191,58 @@ dialog#settings .card{background:var(--card)}
 /* 사용자 배경 */
 #bgLayer{position:fixed;inset:0;z-index:-1;background-position:center;pointer-events:none}
 #bgLayer::after{content:'';position:absolute;inset:0;background:var(--bg);opacity:var(--bg-dim,0)}
-html.custom-bg .card{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+/* ===== 유리 효과 (애플 리퀴드 글래스 느낌): 반투명 + 뒤 흐림 + 위쪽 빛 반사 테두리 ===== */
+:root{--glass-hi:rgba(255,255,255,.65);--glass-edge:rgba(255,255,255,.35);--glass-sheen:rgba(255,255,255,.28)}
+@media (prefers-color-scheme: dark){:root{--glass-hi:rgba(255,255,255,.18);--glass-edge:rgba(255,255,255,.10);--glass-sheen:rgba(255,255,255,.07)}}
+html.glass .card, html.glass .footer, html.glass .tabs, html.glass dialog#settings, html.glass dialog#settings .card{
+  background:linear-gradient(140deg, var(--glass-sheen), transparent 55%),
+             color-mix(in srgb, var(--card) var(--card-alpha), transparent);
+  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(180%);backdrop-filter:blur(var(--glass-blur)) saturate(180%);
+  box-shadow:inset 0 1px 0 var(--glass-hi), inset 0 0 0 1px var(--glass-edge), 0 8px 28px rgba(0,0,0,.08)}
+html.glass .highlight{background:linear-gradient(140deg, var(--glass-sheen), transparent 55%),
+             color-mix(in srgb, var(--accent-soft) var(--card-alpha), transparent)}
+html.glass dialog#settings{background:color-mix(in srgb, var(--bg) var(--card-alpha), transparent)}
+html.glass .sheethead{background:transparent}
+/* 탭 (가계부 / 엔빵) */
+.tabs{display:flex;gap:4px;background:color-mix(in srgb, var(--text) 6%, transparent);padding:4px;border-radius:14px;margin:6px 0 14px}
+.tabs button{flex:1;background:transparent;color:var(--muted);padding:9px;border-radius:11px;font-weight:600}
+.tabs button[aria-selected="true"]{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.tabs button:active{transform:none}
+body.split .footer{display:none}
+body.split{padding-bottom:40px}
+/* 엔빵 */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.mchip{display:inline-flex;align-items:center;gap:6px;background:var(--input);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:500}
+.mchip .tag{font-size:11px;color:var(--accent);font-weight:700}
+.mchip button{background:transparent;color:var(--muted);padding:0 2px;font-size:15px;line-height:1}
+.pick{position:relative}
+.pick input{position:absolute;opacity:0;pointer-events:none}
+.pick span{display:inline-block;padding:8px 14px;border-radius:999px;background:var(--input);color:var(--sub);font-size:14px;font-weight:500;cursor:pointer;user-select:none}
+.pick input:checked + span{background:var(--accent);color:var(--on-accent)}
+.pick input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
+.codebox{display:flex;align-items:center;gap:8px;background:var(--input);border-radius:16px;padding:12px 14px;margin:0 0 12px}
+.codebox b{font-size:22px;letter-spacing:.18em}
+.triphead{display:flex;align-items:center;gap:4px;margin:0 0 12px}
+.triphead h2{flex:1;margin:0;font-size:20px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.rowbtn{display:flex;align-items:center;gap:10px;width:100%;background:transparent;color:var(--text);padding:12px 0;text-align:left;font-weight:500;border-radius:0}
+.rowbtn:active{transform:none}
+.rowbtn .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xfer{display:flex;align-items:center;gap:10px;padding:12px 0;flex-wrap:wrap}
+.xfer .who{flex:1;min-width:150px;font-weight:500}
+.xfer .who b{font-weight:700}
+.xfer .amt2{font-weight:700;font-variant-numeric:tabular-nums}
+.bal{display:flex;justify-content:space-between;gap:8px;padding:6px 0;font-size:14px;color:var(--sub)}
+.bal span:last-child{font-variant-numeric:tabular-nums;font-weight:600}
+.formgrid{display:grid;gap:12px}
+.toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%) translateY(10px);max-width:calc(100% - 32px);
+  background:rgba(25,31,40,.94);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;z-index:50;
+  opacity:0;transition:opacity .2s, transform .2s;pointer-events:none;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.seg{display:flex;gap:4px;background:var(--input);padding:4px;border-radius:14px}
+.seg button{flex:1;background:transparent;color:var(--muted);padding:9px 4px;border-radius:11px;font-weight:600;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.decosync{border-top:1px solid var(--line);padding-top:14px;margin-top:2px}
+.fieldlbl{font-size:14px;color:var(--sub);margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 /* 배경 사진 위에 바로 놓이는 글자는 반투명 알약 배경으로 가독성 확보 */
 html.custom-bg .titlebar h1, html.custom-bg .monthnav{
   background:color-mix(in srgb, var(--card) var(--card-alpha,100%), transparent);
@@ -242,6 +301,12 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
     </button>
   </div>
 
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tabBudget" aria-selected="true">가계부</button>
+    <button type="button" role="tab" id="tabSplit" aria-selected="false">엔빵</button>
+  </div>
+
+<div id="viewBudget">
   <div class="monthnav">
     <button id="prevM" class="iconbtn" aria-label="이전 달"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="m" id="monthLabel"></div>
@@ -312,6 +377,106 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
     </div>
     <div class="muted" style="margin-top:4px">막대를 누르면 그 달로 이동해요</div>
   </section>
+</div><!-- /viewBudget -->
+
+<!-- ===================== 엔빵 ===================== -->
+<div id="viewSplit" hidden>
+  <!-- 로그인 전 -->
+  <section class="card" id="splitLogin" hidden>
+    <h2>친구와 엔빵하기</h2>
+    <p class="muted" id="splitLoginMsg" style="font-size:15px;margin:0 0 16px">여행이나 모임에서 쓴 돈을 친구들과 나누고, 누가 누구에게 얼마를 보내면 되는지 자동으로 계산해요. 로그인하면 쓸 수 있어요.</p>
+    <button type="button" id="splitLoginBtn">로그인하러 가기</button>
+  </section>
+  <section class="card" id="splitLoading" hidden><div class="empty" id="splitLoadingMsg">불러오는 중…</div></section>
+
+  <!-- 모임 목록 + 친구 -->
+  <div id="splitHome" hidden>
+    <section class="card">
+      <h2>내 모임 <button type="button" class="chip" id="newTripBtn">+ 새 모임</button></h2>
+      <form id="newTripForm" class="row" hidden style="margin-bottom:8px">
+        <input id="newTripName" class="grow" placeholder="모임 이름 (예: 도쿄 여행)" maxlength="40" required>
+        <select id="newTripCur" class="cur" aria-label="정산 통화"></select>
+        <button type="submit">만들기</button>
+      </form>
+      <ul class="list" id="tripList"></ul>
+    </section>
+
+    <section class="card">
+      <h2>친구</h2>
+      <div class="codebox">
+        <div style="flex:1"><div class="muted">내 친구 코드</div><b id="myCode"></b></div>
+        <button type="button" class="chip" id="copyCode">복사</button>
+        <button type="button" class="chip" id="shareCode">공유</button>
+      </div>
+      <form id="addFriendForm" class="row">
+        <input id="friendCode" class="grow" placeholder="친구 코드 6자리" maxlength="6" autocomplete="off" required style="text-transform:uppercase">
+        <button type="submit">친구 추가</button>
+      </form>
+      <ul class="list" id="friendList"></ul>
+      <form id="nickForm" class="row" style="margin-top:14px">
+        <span class="muted" style="flex:none">친구에게 보일 내 이름</span>
+        <input id="myNick" class="grow" maxlength="20" required>
+        <button type="submit" class="ghost">저장</button>
+      </form>
+    </section>
+  </div>
+
+  <!-- 모임 상세 -->
+  <div id="tripView" hidden>
+    <div class="triphead">
+      <button type="button" class="iconbtn" id="tripBack" aria-label="모임 목록으로"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2 id="tripName"></h2>
+      <button type="button" class="chip" id="inviteBtn">초대 링크</button>
+    </div>
+
+    <section class="card highlight">
+      <div class="muted">총 쓴 돈</div>
+      <div class="big" id="tripTotal"></div>
+      <div class="muted" id="tripMine"></div>
+    </section>
+
+    <section class="card">
+      <h2>정산 <span class="muted">이렇게 보내면 끝나요</span></h2>
+      <div id="settleList"></div>
+      <div id="balanceList" style="margin-top:8px"></div>
+      <button type="button" class="ghost" id="toBudgetBtn" style="width:100%;margin-top:14px">내 몫을 내 가계부 지출에 넣기</button>
+    </section>
+
+    <section class="card">
+      <h2>쓴 돈 추가</h2>
+      <form id="tripExpForm" class="formgrid">
+        <div class="row">
+          <input id="teDate" type="date" style="flex:0 1 150px" aria-label="날짜">
+          <input id="teTitle" class="grow" placeholder="내용 (예: 저녁 라멘)" maxlength="40" required>
+        </div>
+        <div class="row">
+          <input id="teAmt" class="amt" inputmode="decimal" placeholder="금액" required>
+          <select id="teCur" class="cur" aria-label="통화"></select>
+        </div>
+        <div><div class="fieldlbl">결제한 사람</div><select id="tePayer" style="width:100%" aria-label="결제한 사람"></select></div>
+        <div><div class="fieldlbl">나눌 사람 <button type="button" class="chip" id="tePickAll">전체 선택</button></div><div class="chips" id="tePicks"></div></div>
+        <button type="submit" id="teSubmit">추가하기</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>멤버 <span class="muted" id="memberCount"></span></h2>
+      <div class="chips" id="memberChips"></div>
+      <div class="row" style="margin-top:14px">
+        <select id="addMemberSel" class="grow" aria-label="멤버 추가"></select>
+        <button type="button" class="ghost" id="addMemberBtn">추가</button>
+      </div>
+      <div class="muted" style="margin-top:8px">초대 링크를 카톡으로 보내면 친구가 직접 들어올 수 있어요. 앱을 안 쓰는 사람은 이름만 넣어서 추가해도 돼요.</div>
+    </section>
+
+    <section class="card">
+      <h2>내역</h2>
+      <ul class="list" id="tripHistory"></ul>
+    </section>
+
+    <div style="text-align:center;margin:8px 0 24px"><button type="button" class="ghost" id="deleteTripBtn">모임 삭제</button></div>
+  </div>
+</div><!-- /viewSplit -->
 
 </div>
 
@@ -330,8 +495,19 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
     <h2>계정</h2>
     <div class="account" id="loggedOut">
       <div class="who"><b>로그인하면 폰·PC 어디서나 같은 가계부</b><span class="muted" id="authHint">로그인 없이도 이 기기에서는 쓸 수 있어요</span></div>
-      <button type="button" class="kakao" id="loginKakao">카카오 로그인</button>
-      <button type="button" class="google" id="loginGoogle">Google 로그인</button>
+      <button type="button" class="kakao" id="loginKakao">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#000" d="M12 3C6.48 3 2 6.58 2 11c0 2.83 1.85 5.32 4.65 6.74l-.97 3.56c-.09.32.27.57.55.39l4.24-2.8c.5.06 1.01.1 1.53.1 5.52 0 10-3.58 10-8S17.52 3 12 3z"/></svg>
+        카카오 로그인
+      </button>
+      <button type="button" class="google" id="loginGoogle">
+        <svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        Google 로그인
+      </button>
     </div>
     <div class="account" id="loggedIn" hidden>
       <img id="avatar" alt="" hidden>
@@ -366,10 +542,26 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
           </select>
         </label>
         <label><span>사진 흐리게</span><input type="range" id="bgDim" min="0" max="85" step="5"><span class="muted" id="bgDimV"></span></label>
-        <label><span>카드 투명도</span><input type="range" id="cardAlpha" min="40" max="100" step="5"><span class="muted" id="cardAlphaV"></span></label>
+        <div>
+          <div class="fieldlbl">유리 효과 <span class="muted">카드 뒤로 배경이 비쳐 보여요</span></div>
+          <div class="seg" id="glassSeg">
+            <button type="button" data-g="0">끄기</button>
+            <button type="button" data-g="1">살짝</button>
+            <button type="button" data-g="2">보통</button>
+            <button type="button" data-g="3">많이</button>
+            <button type="button" data-g="4">최대</button>
+          </div>
+        </div>
         <label><span>배경색</span><input type="color" id="bgColor"><button type="button" class="ghost" id="bgColorReset">테마 기본색</button></label>
         <div><button type="button" class="ghost" id="bgReset">배경 전부 초기화</button></div>
-        <div class="muted">배경 설정은 이 기기에만 저장돼요. (사진은 클라우드에 올라가지 않아요)</div>
+        <div class="decosync">
+          <div class="fieldlbl">다른 기기와 꾸미기 맞추기 <span class="muted" id="decoInfo"></span></div>
+          <div class="row">
+            <button type="button" class="ghost" id="decoLoad">저장된 꾸미기 불러오기</button>
+            <button type="button" class="ghost" id="decoSave">지금 저장</button>
+          </div>
+          <div class="muted" style="margin-top:8px">로그인하면 테마·배경 사진·유리 효과가 계정에 자동 저장돼요. 다른 기기에서 "불러오기"를 누르면 그대로 적용돼요.</div>
+        </div>
       </div>
     </div>
   </section>
@@ -398,6 +590,8 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
 
   </div>
 </dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- 최종 남은 돈 (하단 고정) -->
 <div class="footer">
@@ -453,7 +647,7 @@ for (const [id, th] of Object.entries(THEMES)){
   const sw = document.createElement('div'); sw.className = 'sw';
   for (const c of th.sw){ const i = document.createElement('i'); i.style.background = c; sw.append(i); }
   b.append(sw, `${th.icon} ${th.name}`);
-  b.onclick = () => applyTheme(id);
+  b.onclick = () => { applyTheme(id); try { scheduleDecoSave(); } catch(_){} };
   document.getElementById('themeList').append(b);
 }
 try { applyTheme(localStorage.getItem('gagyebu-theme') || 'default'); } catch(e){ applyTheme('default'); }
@@ -468,18 +662,25 @@ try { applyTheme(localStorage.getItem('gagyebu-theme') || 'default'); } catch(e)
 
 // ===== 사용자 배경 (이 기기에만 저장) =====
 const BG_KEY = 'gagyebu-bg';
-const BG_DEFAULT = { image:null, fit:'cover', dim:20, cardAlpha:85, color:null };
+const BG_DEFAULT = { image:null, fit:'cover', dim:20, glass:0, color:null };
+// 유리 효과 단계: 카드 불투명도(%) / 흐림 정도(px)
+const GLASS = [ {a:100, b:0}, {a:82, b:10}, {a:66, b:16}, {a:50, b:22}, {a:34, b:30} ];
 let bg = {...BG_DEFAULT};
 try { Object.assign(bg, JSON.parse(localStorage.getItem(BG_KEY)) || {}); } catch(e){}
+if (!(bg.glass >= 0 && bg.glass <= 4)) bg.glass = bg.image ? 1 : 0;   // 예전 '카드 투명도' 설정에서 넘어온 경우
 function saveBg(){
-  try { localStorage.setItem(BG_KEY, JSON.stringify(bg)); return true; }
+  try { localStorage.setItem(BG_KEY, JSON.stringify(bg)); try { scheduleDecoSave(); } catch(_){} return true; }
   catch(e){ alert('사진이 너무 커서 저장하지 못했어요. 더 작은 사진을 골라주세요.'); return false; }
 }
 function applyBg(){
   const root = document.documentElement, layer = document.getElementById('bgLayer'), g = id => document.getElementById(id);
   if (bg.color) root.style.setProperty('--bg', bg.color); else root.style.removeProperty('--bg');
-  root.style.setProperty('--card-alpha', (bg.image ? bg.cardAlpha : 100) + '%');
+  const gl = GLASS[bg.glass] || GLASS[0];
+  root.style.setProperty('--card-alpha', gl.a + '%');
+  root.style.setProperty('--glass-blur', gl.b + 'px');
+  root.classList.toggle('glass', bg.glass > 0);
   root.classList.toggle('custom-bg', !!bg.image);
+  document.querySelectorAll('#glassSeg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.g === bg.glass));
   layer.hidden = !bg.image;
   if (bg.image){
     layer.style.backgroundImage = `url("${bg.image}")`;
@@ -492,7 +693,6 @@ function applyBg(){
   g('bgPick').textContent = bg.image ? '사진 바꾸기' : '사진 선택';
   g('bgFit').value = bg.fit;
   g('bgDim').value = bg.dim;        g('bgDimV').textContent = bg.dim + '%';
-  g('cardAlpha').value = bg.cardAlpha; g('cardAlphaV').textContent = bg.cardAlpha + '%';
   g('bgColor').value = bg.color || getComputedStyle(root).getPropertyValue('--bg').trim().slice(0,7) || '#ffffff';
   g('bgColorReset').hidden = !bg.color;
 }
@@ -526,7 +726,7 @@ async function shrinkImage(file){
   g('bgClear').onclick = () => { bg.image = null; saveBg(); applyBg(); };
   g('bgFit').onchange = e => { bg.fit = e.target.value; saveBg(); applyBg(); };
   g('bgDim').oninput = e => { bg.dim = +e.target.value; saveBg(); applyBg(); };
-  g('cardAlpha').oninput = e => { bg.cardAlpha = +e.target.value; saveBg(); applyBg(); };
+  document.querySelectorAll('#glassSeg button').forEach(b => b.onclick = () => { bg.glass = +b.dataset.g; saveBg(); applyBg(); });
   g('bgColor').oninput = e => { bg.color = e.target.value; saveBg(); applyBg(); };
   g('bgColorReset').onclick = () => { bg.color = null; saveBg(); applyBg(); };
   g('bgReset').onclick = () => { if (!confirm('배경 설정을 모두 처음으로 되돌릴까요?')) return; bg = {...BG_DEFAULT}; saveBg(); applyBg(); };
@@ -956,8 +1156,9 @@ function initAuth(){
     user = session ? session.user : null;
     renderAuth();
     // 콜백 안에서 바로 Supabase를 호출하면 교착될 수 있어 다음 틱으로 미룸
-    if (user && !wasIn) setTimeout(() => { sync(); subscribeRealtime(); }, 0);
-    if (!user && wasIn) unsubscribeRealtime();
+    if (user && !wasIn) setTimeout(() => { sync(); subscribeRealtime(); onSplitLogin(); autoDecoOnLogin(); }, 0);
+    if (!user && wasIn) { unsubscribeRealtime(); onSplitLogout(); }
+    if (!user) renderSplit();
   });
   $('loginKakao').onclick = () => login('kakao');
   $('loginGoogle').onclick = () => login('google');
@@ -970,8 +1171,523 @@ function initAuth(){
     state = freshState(); saveLocal(); render();
   };
   // 다른 기기에서 바뀐 내용 반영: 앱으로 돌아올 때마다 동기화
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && user) sync(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || !user) return;
+    sync();
+    if (trip) loadTrip(trip.id).then(renderSplit).catch(() => {});
+  });
 }
+
+// ===================================================================
+// 👥 엔빵 (친구와 정산)
+//   - 친구 코드로 친구 추가 → 모임(여행) 만들기 → 친구/게스트 추가 또는 초대 링크
+//   - 쓴 돈마다 결제한 사람 + 나눌 사람 → 최소 송금 횟수로 정산 계산
+//   - 외화는 입력할 때 모임 통화로 환산해 고정 (기기마다 환율이 달라도 결과가 같게)
+// ===================================================================
+const mk = (tag, props = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)){
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k.startsWith('on')) e[k] = v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c);
+  return e;
+};
+let view = 'budget', profile = null, friends = [], trips = [], tripMembersAll = [];
+let trip = null, tm = [], te = [], tt = [];      // 열려 있는 모임: 멤버 / 지출 / 송금 기록
+let splitCh = null, homeCh = null, reloadTimer = null, splitError = null;
+const JOIN_KEY = 'gagyebu-join';
+const decOf = c => ['KRW','JPY','VND'].includes(c) ? 0 : 2;
+// 반올림은 부호와 관계없이 같은 방향으로 (보낼 돈 -20019.5 → -20020, 송금액 20020과 맞도록)
+const roundC = (n, c) => { const f = 10 ** decOf(c); return Math.sign(n) * Math.round(Math.abs(n) * f) / f; };
+
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2400);
+}
+async function copyText(s){
+  try { await navigator.clipboard.writeText(s); return true; }
+  catch(e){ prompt('아래 내용을 복사해서 보내주세요', s); return false; }
+}
+async function shareOrCopy(title, text, url){
+  if (navigator.share){
+    try { await navigator.share({ title, text, url }); return; }
+    catch(e){ if (e.name === 'AbortError') return; }
+  }
+  if (await copyText(url ? `${text}\n${url}` : text)) toast('복사했어요. 카톡에 붙여넣어 보내세요');
+}
+function sbErr(e){
+  console.error(e);
+  const m = (e && e.message) || '';
+  if (/does not exist|schema cache|PGRST20[25]/i.test(m + (e && e.code))) toast('Supabase에 split.sql을 먼저 실행해 주세요');
+  else toast(m ? '오류: ' + m : '오류가 났어요. 다시 시도해 주세요');
+}
+
+// ----- 탭 -----
+function setView(v){
+  view = v;
+  $('tabBudget').setAttribute('aria-selected', v === 'budget');
+  $('tabSplit').setAttribute('aria-selected', v === 'split');
+  $('viewBudget').hidden = v !== 'budget';
+  $('viewSplit').hidden = v !== 'split';
+  document.body.classList.toggle('split', v === 'split');
+  try { localStorage.setItem('gagyebu-view', v); } catch(e){}
+  if (v === 'split') renderSplit();
+}
+$('tabBudget').onclick = () => setView('budget');
+$('tabSplit').onclick = () => setView('split');
+$('splitLoginBtn').onclick = () => $('settings').showModal();
+
+// ----- 초대 링크로 들어온 경우 (?join=코드) -----
+{
+  const q = new URLSearchParams(location.search).get('join');
+  if (q){ try { localStorage.setItem(JOIN_KEY, q); } catch(e){} history.replaceState(null, '', location.pathname); }
+}
+const pendingJoin = () => { try { return localStorage.getItem(JOIN_KEY); } catch(e){ return null; } };
+async function handlePendingJoin(){
+  const code = pendingJoin(); if (!code) return;
+  try { localStorage.removeItem(JOIN_KEY); } catch(e){}
+  const { data, error } = await sb.rpc('join_trip', { code });
+  if (error) return sbErr(error);
+  setView('split'); await openTrip(data); toast('모임에 들어왔어요!');
+}
+
+// ----- 로그인/로그아웃 -----
+async function ensureProfile(){
+  const md = user.user_metadata || {};
+  const nick = (md.full_name || md.name || md.nickname || md.preferred_username || '친구').slice(0, 20);
+  const ins = await sb.from('profiles').upsert({ id: user.id, nickname: nick, avatar_url: md.avatar_url || md.picture || null },
+                                                { onConflict: 'id', ignoreDuplicates: true });
+  if (ins.error) throw ins.error;
+  const { data, error } = await sb.from('profiles').select('*').eq('id', user.id).single();
+  if (error) throw error;
+  profile = data;
+}
+async function onSplitLogin(){
+  splitError = null; renderSplit();
+  try {
+    await ensureProfile(); await loadHome(); subscribeHome(); renderSplit();
+    await handlePendingJoin();
+  } catch(e){ splitError = e; renderSplit(); sbErr(e); }
+}
+function onSplitLogout(){
+  profile = null; friends = []; trips = []; trip = null; tm = []; te = []; tt = [];
+  if (splitCh){ sb.removeChannel(splitCh); splitCh = null; }
+  if (homeCh){ sb.removeChannel(homeCh); homeCh = null; }
+  renderSplit();
+}
+
+// ----- 데이터 불러오기 -----
+async function loadHome(){
+  const [fr, tr] = await Promise.all([
+    sb.from('friendships').select('friend_id').eq('user_id', user.id),
+    sb.from('trips').select('*').order('created_at', { ascending: false }),
+  ]);
+  if (fr.error) throw fr.error;
+  if (tr.error) throw tr.error;
+  const ids = fr.data.map(r => r.friend_id);
+  friends = [];
+  if (ids.length){
+    const p = await sb.from('profiles').select('id,nickname,avatar_url').in('id', ids);
+    if (p.error) throw p.error;
+    friends = p.data.sort((a, b) => a.nickname.localeCompare(b.nickname, 'ko'));
+  }
+  trips = tr.data; tripMembersAll = [];
+  if (trips.length){
+    const m = await sb.from('trip_members').select('trip_id').in('trip_id', trips.map(t => t.id));
+    if (!m.error) tripMembersAll = m.data;
+  }
+}
+async function loadTrip(id){
+  const [a, b, c, d] = await Promise.all([
+    sb.from('trips').select('*').eq('id', id).single(),
+    sb.from('trip_members').select('*').eq('trip_id', id).order('created_at'),
+    sb.from('trip_expenses').select('*').eq('trip_id', id).order('spent_on', { ascending: false }).order('created_at', { ascending: false }),
+    sb.from('trip_transfers').select('*').eq('trip_id', id).order('created_at', { ascending: false }),
+  ]);
+  for (const r of [a, b, c, d]) if (r.error) throw r.error;
+  trip = a.data; tm = b.data; te = c.data; tt = d.data;
+}
+async function openTrip(id){
+  try { await loadTrip(id); subscribeTrip(id); renderSplit(); window.scrollTo(0, 0); }
+  catch(e){ sbErr(e); }
+}
+function closeTrip(){
+  trip = null;
+  if (splitCh){ sb.removeChannel(splitCh); splitCh = null; }
+  renderSplit();
+  loadHome().then(renderSplit).catch(sbErr);
+}
+
+// ----- 실시간: 친구가 입력하면 바로 반영 -----
+function subscribeTrip(id){
+  if (splitCh) sb.removeChannel(splitCh);
+  const again = () => {
+    clearTimeout(reloadTimer);
+    reloadTimer = setTimeout(async () => {
+      if (!trip || trip.id !== id) return;
+      try { await loadTrip(id); renderSplit(); }
+      catch(e){ if (e.code === 'PGRST116'){ toast('모임이 삭제됐어요'); closeTrip(); } }
+    }, 300);
+  };
+  splitCh = sb.channel('trip-' + id);
+  for (const table of ['trip_members', 'trip_expenses', 'trip_transfers'])
+    splitCh.on('postgres_changes', { event: '*', schema: 'public', table, filter: `trip_id=eq.${id}` }, again);
+  splitCh.on('postgres_changes', { event: '*', schema: 'public', table: 'trips', filter: `id=eq.${id}` }, again);
+  splitCh.subscribe();
+}
+function subscribeHome(){
+  if (homeCh) sb.removeChannel(homeCh);
+  const again = () => { if (!trip) loadHome().then(renderSplit).catch(() => {}); };
+  homeCh = sb.channel('home-' + user.id)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'friendships', filter: `user_id=eq.${user.id}` }, again)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'trip_members', filter: `user_id=eq.${user.id}` }, again)
+    .subscribe();
+}
+
+// ----- 정산 계산 -----
+const myMember = () => tm.find(m => user && m.user_id === user.id);
+const memberName = id => { const m = tm.find(x => x.id === id); return m ? m.display_name : '(나간 멤버)'; };
+function settle(){
+  const C = trip.currency, eps = decOf(C) === 0 ? 0.5 : 0.005;
+  const bal = {}, owe = {}, paid = {};
+  for (const m of tm){ bal[m.id] = 0; owe[m.id] = 0; paid[m.id] = 0; }
+  let total = 0;
+  for (const e of te){
+    const a = +e.amount_trip; total += a;
+    if (e.paid_by in bal){ bal[e.paid_by] += a; paid[e.paid_by] += a; }
+    const among = (e.split_among || []).filter(id => id in bal);
+    if (!among.length) continue;
+    const share = a / among.length;
+    for (const id of among){ bal[id] -= share; owe[id] += share; }
+  }
+  for (const t of tt){
+    const a = +t.amount_trip;
+    if (t.from_member in bal) bal[t.from_member] += a;
+    if (t.to_member in bal) bal[t.to_member] -= a;
+  }
+  // 받을 사람/보낼 사람을 큰 금액부터 짝지어 송금 횟수를 최소화
+  const cr = [], db = [];
+  for (const [id, b] of Object.entries(bal)){ if (b > eps) cr.push({ id, v: b }); else if (b < -eps) db.push({ id, v: -b }); }
+  cr.sort((a, b) => b.v - a.v); db.sort((a, b) => b.v - a.v);
+  const moves = []; let i = 0, j = 0;
+  while (i < db.length && j < cr.length){
+    const x = Math.min(db[i].v, cr[j].v), r = roundC(x, C);
+    if (r > 0) moves.push({ from: db[i].id, to: cr[j].id, amount: r });
+    db[i].v -= x; cr[j].v -= x;
+    if (db[i].v <= eps) i++;
+    if (cr[j].v <= eps) j++;
+  }
+  return { bal, owe, paid, total, moves };
+}
+
+// ----- 화면 그리기 -----
+function renderSplit(){
+  const signedIn = !!(sb && user);
+  const ready = signedIn && !!profile;
+  $('splitLogin').hidden = signedIn;
+  $('splitLoading').hidden = !signedIn || ready;
+  $('splitLoadingMsg').textContent = splitError ? '엔빵을 불러오지 못했어요. Supabase에 split.sql을 실행했는지 확인해 주세요.' : '불러오는 중…';
+  $('splitHome').hidden = !ready || !!trip;
+  $('tripView').hidden = !ready || !trip;
+  if (!signedIn){
+    $('splitLoginMsg').textContent = !sb
+      ? '엔빵은 웹 주소(https://)로 열었을 때 로그인해서 쓸 수 있어요.'
+      : pendingJoin() ? '초대받은 모임에 들어가려면 먼저 로그인해 주세요. 로그인하면 바로 들어가져요.'
+      : '여행이나 모임에서 쓴 돈을 친구들과 나누고, 누가 누구에게 얼마를 보내면 되는지 자동으로 계산해요. 로그인하면 쓸 수 있어요.';
+    $('splitLoginBtn').hidden = !sb;
+  }
+  if (!ready) return;
+  if (trip) renderTrip(); else renderHome();
+}
+
+function renderHome(){
+  $('myCode').textContent = profile.friend_code;
+  if (document.activeElement !== $('myNick')) $('myNick').value = profile.nickname;
+
+  const tl = $('tripList'); tl.replaceChildren();
+  if (!trips.length) tl.append(mk('div', { class: 'empty', text: '아직 모임이 없어요. "+ 새 모임"으로 만들어 보세요' }));
+  for (const t of trips){
+    const n = tripMembersAll.filter(m => m.trip_id === t.id).length;
+    tl.append(mk('li', { style: 'padding:0' },
+      mk('button', { type: 'button', class: 'rowbtn', onclick: () => openTrip(t.id) },
+        mk('span', { class: 'name', text: '✈️ ' + t.name }),
+        mk('span', { class: 'muted', text: `${n}명 · ${t.currency}` }),
+        mk('span', { class: 'muted', text: '›', 'aria-hidden': 'true' }))));
+  }
+
+  const fl = $('friendList'); fl.replaceChildren();
+  if (!friends.length) fl.append(mk('div', { class: 'empty', text: '친구 코드를 주고받아서 친구를 추가해 보세요' }));
+  for (const f of friends){
+    fl.append(mk('li', {},
+      f.avatar_url ? mk('img', { src: f.avatar_url, alt: '', style: 'width:32px;height:32px;border-radius:50%;object-fit:cover' })
+                   : mk('span', { text: '🙂', style: 'width:32px;text-align:center;font-size:20px' }),
+      mk('span', { class: 'name', text: f.nickname }),
+      mk('button', { type: 'button', class: 'del', title: '친구 끊기', text: '×', onclick: async () => {
+        if (!confirm(`${f.nickname}님과 친구를 끊을까요?`)) return;
+        const { error } = await sb.rpc('remove_friend', { fid: f.id });
+        if (error) return sbErr(error);
+        await loadHome(); renderSplit();
+      } })));
+  }
+}
+
+function renderTrip(){
+  const C = trip.currency, me = myMember(), s = settle();
+  $('tripName').textContent = '✈️ ' + trip.name;
+  $('deleteTripBtn').hidden = trip.created_by !== user.id;
+
+  // 요약
+  $('tripTotal').textContent = fmt(s.total, C);
+  $('tripMine').textContent = me
+    ? (C !== 'KRW' ? `총 ≈ ${fmt(toKRW(s.total, C), 'KRW')} · ` : '') + `내 몫 ${fmt(roundC(s.owe[me.id], C), C)} · 내가 낸 돈 ${fmt(roundC(s.paid[me.id], C), C)}`
+    : '';
+
+  // 정산: 누가 누구에게
+  const sl = $('settleList'); sl.replaceChildren();
+  if (!te.length) sl.append(mk('div', { class: 'empty', text: '쓴 돈을 추가하면 정산 결과가 나와요' }));
+  else if (!s.moves.length) sl.append(mk('div', { class: 'empty', text: '모두 정산됐어요 🎉' }));
+  for (const mv of s.moves){
+    const mine = me && (mv.from === me.id || mv.to === me.id);
+    sl.append(mk('div', { class: 'xfer' },
+      mk('div', { class: 'who' }, mk('b', { text: memberName(mv.from) }), ' → ', mk('b', { text: memberName(mv.to) })),
+      mk('span', { class: 'amt2' + (mine ? ' pos' : ''), text: fmt(mv.amount, C) }),
+      mk('button', { type: 'button', class: 'chip', text: '송금 완료', onclick: async (ev) => {
+        if (!confirm(`${memberName(mv.from)} → ${memberName(mv.to)} ${fmt(mv.amount, C)} 보낸 걸로 기록할까요?`)) return;
+        ev.target.disabled = true;
+        const { error } = await sb.from('trip_transfers').insert({ trip_id: trip.id, from_member: mv.from, to_member: mv.to, amount_trip: mv.amount, created_by: user.id });
+        if (error){ ev.target.disabled = false; return sbErr(error); }
+        await loadTrip(trip.id); renderSplit(); toast('송금 완료로 기록했어요');
+      } })));
+  }
+  // 사람별 잔액
+  const bl = $('balanceList'); bl.replaceChildren();
+  if (te.length) for (const m of tm){
+    const b = roundC(s.bal[m.id], C);
+    bl.append(mk('div', { class: 'bal' },
+      mk('span', { text: m.display_name + (me && m.id === me.id ? ' (나)' : '') }),
+      mk('span', { class: b > 0 ? 'pos' : b < 0 ? 'neg' : '', text: b > 0 ? `${fmt(b, C)} 받을 돈` : b < 0 ? `${fmt(-b, C)} 보낼 돈` : '정산 끝' })));
+  }
+  $('toBudgetBtn').hidden = !me || !(s.owe[me.id] > 0);
+
+  // 쓴 돈 입력 폼: 결제한 사람 / 나눌 사람 (입력 중인 선택은 유지)
+  const payer = $('tePayer'), prevPayer = payer.value;
+  payer.replaceChildren(...tm.map(m => new Option(m.display_name + (me && m.id === me.id ? ' (나)' : ''), m.id)));
+  payer.value = tm.some(m => m.id === prevPayer) ? prevPayer : (me ? me.id : (tm[0] && tm[0].id));
+  const picks = $('tePicks'), old = [...picks.querySelectorAll('input')];
+  const seen = new Set(old.map(i => i.value)), checked = new Set(old.filter(i => i.checked).map(i => i.value));
+  picks.replaceChildren(...tm.map(m => mk('label', { class: 'pick' },
+    mk('input', { type: 'checkbox', value: m.id, checked: !seen.has(m.id) || checked.has(m.id) }),
+    mk('span', { text: m.display_name }))));
+  if (!$('teCur').dataset.trip || $('teCur').dataset.trip !== trip.id){ $('teCur').value = C; $('teCur').dataset.trip = trip.id; }
+  if (!$('teDate').value) $('teDate').value = todayStr();
+
+  // 멤버
+  $('memberCount').textContent = `${tm.length}명`;
+  const mc = $('memberChips'); mc.replaceChildren();
+  for (const m of tm){
+    const used = te.some(e => e.paid_by === m.id || (e.split_among || []).includes(m.id)) || tt.some(t => t.from_member === m.id || t.to_member === m.id);
+    mc.append(mk('span', { class: 'mchip' },
+      m.display_name,
+      me && m.id === me.id ? mk('span', { class: 'tag', text: '나' }) : null,
+      !m.user_id ? mk('span', { class: 'tag', text: '게스트', style: 'color:var(--muted)' }) : null,
+      !m.user_id ? mk('button', { type: 'button', title: '빼기', text: '×', onclick: async () => {
+        if (used) return toast('이 사람이 들어간 내역이 있어서 뺄 수 없어요');
+        if (!confirm(`${m.display_name}님을 모임에서 뺄까요?`)) return;
+        const { error } = await sb.from('trip_members').delete().eq('id', m.id);
+        if (error) return sbErr(error);
+        await loadTrip(trip.id); renderSplit();
+      } }) : null));
+  }
+  const sel = $('addMemberSel');
+  const addable = friends.filter(f => !tm.some(m => m.user_id === f.id));
+  sel.replaceChildren(new Option('멤버 추가…', ''),
+    ...addable.map(f => new Option('👤 ' + f.nickname, 'f:' + f.id)),
+    new Option('✏️ 이름으로 추가 (앱 안 쓰는 사람)', 'guest'));
+
+  // 내역 (지출 + 송금 기록)
+  const hl = $('tripHistory'); hl.replaceChildren();
+  const rows = [
+    ...te.map(e => ({ k: 'e', d: e.spent_on, t: e.created_at, e })),
+    ...tt.map(x => ({ k: 't', d: x.created_at.slice(0, 10), t: x.created_at, x })),
+  ].sort((a, b) => (b.d + b.t).localeCompare(a.d + a.t));
+  if (!rows.length) hl.append(mk('div', { class: 'empty', text: '아직 내역이 없어요' }));
+  for (const r of rows){
+    if (r.k === 'e'){
+      const e = r.e, n = (e.split_among || []).length;
+      hl.append(mk('li', {},
+        mk('span', { class: 'date', text: e.spent_on.slice(5).replace('-', '/') }),
+        mk('span', { class: 'name' }, e.title, mk('span', { class: 'sub', text: `${memberName(e.paid_by)} 결제 · ${n}명이 나눔` })),
+        mk('span', { class: 'val' }, fmt(+e.amount, e.currency),
+          e.currency !== C ? mk('span', { class: 'sub', text: '≈ ' + fmt(+e.amount_trip, C) }) : null),
+        mk('button', { type: 'button', class: 'del', title: '삭제', text: '×', onclick: async () => {
+          if (!confirm(`"${e.title}" 내역을 지울까요?`)) return;
+          const { error } = await sb.from('trip_expenses').delete().eq('id', e.id);
+          if (error) return sbErr(error);
+          await loadTrip(trip.id); renderSplit();
+        } })));
+    } else {
+      const x = r.x;
+      hl.append(mk('li', {},
+        mk('span', { class: 'date', text: r.d.slice(5).replace('-', '/') }),
+        mk('span', { class: 'name' }, '💸 송금 완료', mk('span', { class: 'sub', text: `${memberName(x.from_member)} → ${memberName(x.to_member)}` })),
+        mk('span', { class: 'val', text: fmt(+x.amount_trip, C) }),
+        mk('button', { type: 'button', class: 'del', title: '기록 취소', text: '×', onclick: async () => {
+          if (!confirm('이 송금 기록을 취소할까요?')) return;
+          const { error } = await sb.from('trip_transfers').delete().eq('id', x.id);
+          if (error) return sbErr(error);
+          await loadTrip(trip.id); renderSplit();
+        } })));
+    }
+  }
+}
+
+// ----- 버튼/폼 -----
+$('newTripBtn').onclick = () => { const f = $('newTripForm'); f.hidden = !f.hidden; if (!f.hidden){ $('newTripCur').value = 'KRW'; $('newTripName').focus(); } };
+$('newTripForm').onsubmit = async e => {
+  e.preventDefault();
+  const { data, error } = await sb.rpc('create_trip', { p_name: $('newTripName').value.trim(), p_currency: $('newTripCur').value });
+  if (error) return sbErr(error);
+  $('newTripName').value = ''; $('newTripForm').hidden = true;
+  await openTrip(data.id); toast('모임을 만들었어요. 친구를 초대해 보세요!');
+};
+$('copyCode').onclick = async () => { if (await copyText(profile.friend_code)) toast('친구 코드를 복사했어요'); };
+$('shareCode').onclick = () => shareOrCopy('월급 가계부 친구 코드',
+  `월급 가계부에서 나랑 친구 추가해줘! 엔빵 탭 → 친구 코드: ${profile.friend_code}`, location.origin + location.pathname);
+$('addFriendForm').onsubmit = async e => {
+  e.preventDefault();
+  const { data, error } = await sb.rpc('add_friend_by_code', { code: $('friendCode').value.trim() });
+  if (error) return toast(error.message.includes('찾을 수') || error.message.includes('내 친구') ? error.message : '오류: ' + error.message);
+  $('friendCode').value = ''; toast(`${data.nickname}님과 친구가 됐어요`);
+  await loadHome(); renderSplit();
+};
+$('nickForm').onsubmit = async e => {
+  e.preventDefault();
+  const nickname = $('myNick').value.trim().slice(0, 20); if (!nickname) return;
+  const a = await sb.from('profiles').update({ nickname }).eq('id', user.id);
+  if (a.error) return sbErr(a.error);
+  await sb.from('trip_members').update({ display_name: nickname }).eq('user_id', user.id);
+  profile.nickname = nickname; $('myNick').blur(); toast('이름을 바꿨어요');
+};
+$('tripBack').onclick = closeTrip;
+$('inviteBtn').onclick = () => shareOrCopy(`${trip.name} 엔빵`,
+  `"${trip.name}" 엔빵 모임에 초대할게! 링크 눌러서 들어와줘`,
+  `${location.origin}${location.pathname}?join=${trip.invite_code}`);
+$('deleteTripBtn').onclick = async () => {
+  if (!confirm(`"${trip.name}" 모임을 지울까요? 모든 멤버에게서 사라지고 되돌릴 수 없어요.`)) return;
+  const { error } = await sb.from('trips').delete().eq('id', trip.id);
+  if (error) return sbErr(error);
+  toast('모임을 지웠어요'); closeTrip();
+};
+$('addMemberBtn').onclick = async () => {
+  const v = $('addMemberSel').value; if (!v) return;
+  let row;
+  if (v === 'guest'){
+    const name = (prompt('추가할 사람 이름') || '').trim().slice(0, 20); if (!name) return;
+    row = { trip_id: trip.id, display_name: name };
+  } else {
+    const f = friends.find(x => 'f:' + x.id === v); if (!f) return;
+    row = { trip_id: trip.id, user_id: f.id, display_name: f.nickname };
+  }
+  const { error } = await sb.from('trip_members').insert(row);
+  if (error) return sbErr(error);
+  await loadTrip(trip.id); renderSplit(); toast(`${row.display_name}님을 추가했어요`);
+};
+$('tePickAll').onclick = () => {
+  const inputs = [...$('tePicks').querySelectorAll('input')], all = inputs.every(i => i.checked);
+  inputs.forEach(i => i.checked = !all);
+};
+$('tripExpForm').onsubmit = async e => {
+  e.preventDefault();
+  const amount = parseAmt($('teAmt').value); if (!amount) return toast('금액을 입력해 주세요');
+  const among = [...$('tePicks').querySelectorAll('input:checked')].map(i => i.value);
+  if (!among.length) return toast('나눌 사람을 한 명 이상 골라주세요');
+  const c = $('teCur').value;
+  const amount_trip = c === trip.currency ? amount : fromKRW(toKRW(amount, c), trip.currency);
+  const btn = $('teSubmit'); btn.disabled = true;
+  const { error } = await sb.from('trip_expenses').insert({
+    trip_id: trip.id, title: $('teTitle').value.trim(), amount, currency: c, amount_trip,
+    paid_by: $('tePayer').value, split_among: among, spent_on: $('teDate').value || todayStr(), created_by: user.id });
+  btn.disabled = false;
+  if (error) return sbErr(error);
+  $('teTitle').value = ''; $('teAmt').value = ''; toast('추가했어요');
+  await loadTrip(trip.id); renderSplit();
+};
+// 내 몫을 개인 가계부(이번 달 '여행' 지출)에 넣기 — 다시 누르면 금액만 갱신
+$('toBudgetBtn').onclick = () => {
+  const me = myMember(); if (!me) return;
+  const C = trip.currency, share = roundC(settle().owe[me.id], C), id = 'split-' + trip.id;
+  let target = null, mk2 = null;
+  for (const [k, m] of Object.entries(state.months)){ const x = m.expenses.find(e => e.id === id); if (x){ target = x; mk2 = k; } }
+  const thisMonth = ym(new Date());
+  if (target){ target.amount = share; target.cur = C; target.name = `${trip.name} 엔빵 내 몫`; save(mk2); }
+  else {
+    month(thisMonth).expenses.push({ id, date: todayStr(), cat: 'trip', name: `${trip.name} 엔빵 내 몫`, amount: share, cur: C });
+    mk2 = thisMonth; save(thisMonth);
+  }
+  render();
+  toast(`${Number(mk2.slice(5))}월 가계부에 ${fmt(share, C)} 넣었어요`);
+};
+
+// ===================================================================
+// 🎨 꾸미기(테마·배경) 다른 기기로 옮기기
+// ===================================================================
+// 로그인 상태에서 꾸미기를 바꾸면 1.5초 뒤 계정에 자동 저장 (마지막으로 바꾼 기기의 꾸미기가 남음)
+let decoTimer = null, decoSuppress = false;
+async function uploadDeco(){
+  let theme = 'default'; try { theme = localStorage.getItem('gagyebu-theme') || 'default'; } catch(e){}
+  const { image, ...rest } = bg;
+  const { error } = await sb.from('user_prefs').upsert({ user_id: user.id, settings: { theme, ...rest }, image: image || null, updated_at: new Date().toISOString() });
+  if (error) throw error;
+}
+function scheduleDecoSave(){
+  if (!sb || !user || decoSuppress) return;
+  clearTimeout(decoTimer);
+  decoTimer = setTimeout(() => uploadDeco().then(showDecoInfo).catch(e => console.warn('꾸미기 자동 저장 실패', e)), 1500);
+}
+// 로그인했을 때 계정에 저장된 꾸미기가 없으면 이 기기 것을 저장 (있으면 덮어쓰지 않음)
+async function autoDecoOnLogin(){
+  try {
+    const { data, error } = await sb.from('user_prefs').select('user_id').eq('user_id', user.id).maybeSingle();
+    if (error || data) return;
+    await uploadDeco();
+    toast('이 기기 꾸미기를 계정에 저장했어요');
+  } catch(e){ console.warn(e); }
+}
+$('decoSave').onclick = async () => {
+  if (!sb || !user) return toast('먼저 로그인해 주세요');
+  const btn = $('decoSave'); btn.disabled = true;
+  try { clearTimeout(decoTimer); await uploadDeco(); toast('이 기기 꾸미기를 저장했어요'); showDecoInfo(); }
+  catch(e){ sbErr(e); }
+  btn.disabled = false;
+};
+$('decoLoad').onclick = async () => {
+  if (!sb || !user) return toast('먼저 로그인해 주세요');
+  const { data, error } = await sb.from('user_prefs').select('*').eq('user_id', user.id).maybeSingle();
+  if (error) return sbErr(error);
+  if (!data) return toast('저장된 꾸미기가 없어요. 다른 기기에서 먼저 저장해 주세요');
+  const { theme, ...rest } = data.settings || {};
+  bg = { ...BG_DEFAULT, ...rest, image: data.image || null };
+  decoSuppress = true;   // 불러온 걸 다시 올리지 않게
+  try {
+    if (!saveBg()){ bg.image = null; saveBg(); toast('사진이 커서 이 기기에는 못 넣었어요'); }
+    applyTheme(theme || 'default'); applyBg();
+  } finally { decoSuppress = false; }
+  toast('꾸미기를 불러왔어요');
+};
+async function showDecoInfo(){
+  if (!sb || !user){ $('decoInfo').textContent = ''; return; }
+  const { data } = await sb.from('user_prefs').select('updated_at').eq('user_id', user.id).maybeSingle();
+  $('decoInfo').textContent = data ? `(마지막 저장 ${new Date(data.updated_at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })})` : '';
+}
+$('openSettings').addEventListener('click', () => { showDecoInfo().catch(() => {}); });
+
+// ===== 두 손가락 확대 막기 (아이폰 Safari는 viewport 설정을 무시해서 직접 차단) =====
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 
 // ===== 시작 =====
 // 새 달이면 지난달 월급·고정비 자동 복사 (updatedAt=1 → 클라우드에 실제 데이터가 있으면 그쪽이 우선)
@@ -981,6 +1697,8 @@ if (!state.months[cur] && state.months[shiftMonth(cur,-1)]) {
   saveLocal();
 }
 render();
+{ let v = 'budget'; try { v = localStorage.getItem('gagyebu-view') || 'budget'; } catch(e){}
+  setView(pendingJoin() ? 'split' : v); }
 initAuth();
 // 환율이 하루 이상 지났으면 자동 갱신 (실패해도 조용히 무시)
 if (!state.ratesUpdated || Date.now()-state.ratesUpdated > 864e5) fetchRates().catch(()=>{});
