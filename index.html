@@ -156,25 +156,25 @@ button.google{background:#fff;color:#1f1f1f;box-shadow:inset 0 0 0 1px #dadce0}
 #syncStatus.err{color:var(--bad)}
 
 /* 설정: 아래에서 올라오는 시트 */
-dialog#settings{border:0;padding:0;background:var(--bg);color:var(--text);width:min(600px,calc(100% - 32px));
+dialog.sheet{border:0;padding:0;background:var(--bg);color:var(--text);width:min(600px,calc(100% - 32px));
   max-height:88vh;border-radius:26px;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.25)}
-dialog#settings::backdrop{background:rgba(0,0,0,.45)}
+dialog.sheet::backdrop{background:rgba(0,0,0,.45)}
 /* 모바일: 화면 아래에 붙는 시트.
    vh는 주소창이 숨겨진 '최대 높이' 기준이라 실제 보이는 화면보다 커서 윗부분이 잘림 → dvh(실제 보이는 높이) 사용 */
 @media (max-width:640px){
-  dialog#settings{position:fixed;inset:auto 0 0 0;margin:0;width:100%;max-width:100%;
+  dialog.sheet{position:fixed;inset:auto 0 0 0;margin:0;width:100%;max-width:100%;
     border-radius:26px 26px 0 0;
     max-height:calc(100vh - 64px);            /* dvh 미지원 브라우저용 */
     max-height:calc(100dvh - 24px);
     padding-bottom:env(safe-area-inset-bottom)}
 }
-dialog#settings{overscroll-behavior:contain;scrollbar-width:none}      /* 스크롤은 되지만 막대는 숨김 */
-dialog#settings::-webkit-scrollbar{display:none}
+dialog.sheet{overscroll-behavior:contain;scrollbar-width:none}      /* 스크롤은 되지만 막대는 숨김 */
+dialog.sheet::-webkit-scrollbar{display:none}
 /* 설정이 열려 있는 동안 뒤 화면은 스크롤 안 되게 → 페이지 스크롤바도 사라짐 */
-html:has(dialog#settings[open]){overflow:hidden}
-dialog#settings[open]{animation:sheetUp .22s ease-out}
+html:has(dialog.sheet[open]){overflow:hidden}
+dialog.sheet[open]{animation:sheetUp .22s ease-out}
 @keyframes sheetUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
-dialog#settings .card{background:var(--card)}
+dialog.sheet .card{background:var(--card)}
 .sheethead{display:flex;justify-content:space-between;align-items:center;padding:18px 64px 10px 20px}   /* 내용과 같이 스크롤됨 */
 .sheetclose{position:sticky;top:0;z-index:3;height:0;display:flex;justify-content:flex-end;padding-right:14px}
 .sheetclose .iconbtn{margin-top:12px;width:40px;height:40px;padding:0;border-radius:50%;color:var(--text);
@@ -199,6 +199,22 @@ dialog#settings .card{background:var(--card)}
 .tabs button{flex:1;background:transparent;color:var(--muted);padding:9px;border-radius:11px;font-weight:600}
 .tabs button[aria-selected="true"]{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .tabs button:active{transform:none}
+/* ===== 입력 팝업 ===== */
+dialog.sheet.small{width:min(480px,calc(100% - 32px));background:var(--card)}   /* 흰 바탕 → 회색 입력칸이 잘 보임 */
+.sheetform .amtrow input.bigamt{flex:1 1 0;width:0;min-width:0}
+.addrow{display:block;width:100%;background:var(--accent-soft);color:var(--accent);font-weight:600;padding:14px;border-radius:14px}
+.addbig{display:block;width:100%;margin:0 0 12px;padding:16px;font-size:17px;border-radius:18px}
+.sheetform{display:grid;gap:14px;padding:4px 20px 24px}
+.sheetform input:not([type=radio]):not([type=checkbox]), .sheetform select{width:100%}
+.amtrow{display:flex;gap:10px;align-items:center}
+.amtrow .bigamt{flex:1;min-width:0;font-size:28px;font-weight:700;text-align:left;padding:12px 14px}
+.amtrow .bigamt::placeholder{font-weight:600}
+.amtrow select{flex:0 0 120px;width:120px;padding-left:10px;padding-right:6px;font-size:16px}
+.daterow{display:flex;align-items:center;gap:12px}
+.daterow span{flex:none;color:var(--sub);font-size:14px;width:40px}
+.daterow input{flex:1}
+button.full{width:100%;padding:16px;font-size:17px;border-radius:16px;margin-top:4px}
+#expCats{gap:8px}
 /* 배경 사진 위에서도 탭 글씨가 잘 보이게 단색 바탕 */
 html.custom-bg .tabs{background:var(--card)}
 html.custom-bg .tabs button[aria-selected="true"]{background:var(--input);box-shadow:none}
@@ -319,12 +335,7 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
   <!-- 2. 고정비 -->
   <section class="card">
     <h2>고정비 <span class="muted">적금 · 교통비 · 통신비 등</span></h2>
-    <form class="row" id="fixedForm">
-      <input id="fixedName" class="grow" placeholder="항목 (예: 적금)" required>
-      <input id="fixedAmt" class="amt" inputmode="decimal" placeholder="금액" required>
-      <select id="fixedCur" class="cur"></select>
-      <button type="submit">추가</button>
-    </form>
+    <button type="button" class="addrow" data-open="fixedSheet">＋ 고정비 추가</button>
     <ul class="list" id="fixedList"></ul>
     <div class="total"><span>고정비 합계</span><span id="fixedTotal"></span></div>
   </section>
@@ -339,14 +350,7 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
   <!-- 3. 지출 -->
   <section class="card">
     <h2>쓴 돈 <button type="button" class="ghost chip" id="filterChip" hidden></button></h2>
-    <form class="row" id="expForm">
-      <input id="expDate" type="date" style="flex:0 1 150px">
-      <select id="expCat" style="flex:0 1 130px"></select>
-      <input id="expName" class="grow" placeholder="내용 (예: 점심)" required>
-      <input id="expAmt" class="amt" inputmode="decimal" placeholder="금액" required>
-      <select id="expCur" class="cur"></select>
-      <button type="submit">추가</button>
-    </form>
+    <button type="button" class="addrow" data-open="expSheet">＋ 쓴 돈 추가</button>
     <ul class="list" id="expList"></ul>
     <div class="total"><span>지출 합계</span><span id="expTotal"></span></div>
     <div class="bar"><div id="spendBar" style="width:0"></div></div>
@@ -427,6 +431,7 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
       <div class="big" id="tripTotal"></div>
       <div class="muted" id="tripMine"></div>
     </section>
+    <button type="button" class="addbig" data-open="tripExpSheet">＋ 쓴 돈 추가</button>
 
     <section class="card">
       <h2>정산 <span class="muted">이렇게 보내면 끝나요</span></h2>
@@ -435,22 +440,6 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
       <button type="button" class="ghost" id="toBudgetBtn" style="width:100%;margin-top:14px">내 몫을 내 가계부 지출에 넣기</button>
     </section>
 
-    <section class="card">
-      <h2>쓴 돈 추가</h2>
-      <form id="tripExpForm" class="formgrid">
-        <div class="row">
-          <input id="teDate" type="date" style="flex:0 1 150px" aria-label="날짜">
-          <input id="teTitle" class="grow" placeholder="내용 (예: 저녁 라멘)" maxlength="40" required>
-        </div>
-        <div class="row">
-          <input id="teAmt" class="amt" inputmode="decimal" placeholder="금액" required>
-          <select id="teCur" class="cur" aria-label="통화"></select>
-        </div>
-        <div><div class="fieldlbl">결제한 사람</div><select id="tePayer" style="width:100%" aria-label="결제한 사람"></select></div>
-        <div><div class="fieldlbl">나눌 사람 <button type="button" class="chip" id="tePickAll">전체 선택</button></div><div class="chips" id="tePicks"></div></div>
-        <button type="submit" id="teSubmit">추가하기</button>
-      </form>
-    </section>
 
     <section class="card">
       <h2>멤버 <span class="muted" id="memberCount"></span></h2>
@@ -474,7 +463,7 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
 </div>
 
 <!-- ===================== 설정 ===================== -->
-<dialog id="settings" aria-labelledby="settingsTitle">
+<dialog id="settings" class="sheet" aria-labelledby="settingsTitle">
   <!-- 닫기 버튼만 위에 고정 (높이 0인 sticky 줄 위에 띄움) -->
   <div class="sheetclose">
     <button type="button" class="iconbtn" id="closeSettings" aria-label="닫기" title="닫기">
@@ -575,6 +564,54 @@ try { const t = localStorage.getItem('gagyebu-theme'); if (t && t !== 'default')
   </section>
 
   </div>
+</dialog>
+
+<!-- ===================== 입력 팝업 (아래에서 올라오는 창) ===================== -->
+<dialog id="fixedSheet" class="sheet small" aria-labelledby="fixedSheetTitle">
+  <div class="sheetclose"><button type="button" class="iconbtn" data-close aria-label="닫기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sheethead"><h2 id="fixedSheetTitle">고정비 추가</h2></div>
+  <form id="fixedForm" class="sheetform">
+    <div class="amtrow">
+      <input id="fixedAmt" class="amt bigamt" inputmode="decimal" placeholder="금액" required aria-label="금액">
+      <select id="fixedCur" class="cur" aria-label="통화"></select>
+    </div>
+    <input id="fixedName" placeholder="항목 (예: 적금, 교통비, 통신비)" maxlength="40" required aria-label="항목">
+    <button type="submit" class="full">추가하기</button>
+  </form>
+</dialog>
+
+<dialog id="expSheet" class="sheet small" aria-labelledby="expSheetTitle">
+  <div class="sheetclose"><button type="button" class="iconbtn" data-close aria-label="닫기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sheethead"><h2 id="expSheetTitle">쓴 돈 추가</h2></div>
+  <form id="expForm" class="sheetform">
+    <div class="amtrow">
+      <input id="expAmt" class="amt bigamt" inputmode="decimal" placeholder="금액" required aria-label="금액">
+      <select id="expCur" class="cur" aria-label="통화"></select>
+    </div>
+    <input id="expName" placeholder="어디에 썼나요? (예: 점심)" maxlength="40" required aria-label="내용">
+    <div>
+      <div class="fieldlbl">카테고리</div>
+      <div class="chips" id="expCats"></div>
+    </div>
+    <label class="daterow"><span>날짜</span><input id="expDate" type="date"></label>
+    <button type="submit" class="full">추가하기</button>
+  </form>
+</dialog>
+
+<dialog id="tripExpSheet" class="sheet small" aria-labelledby="tripExpSheetTitle">
+  <div class="sheetclose"><button type="button" class="iconbtn" data-close aria-label="닫기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sheethead"><h2 id="tripExpSheetTitle">모임에서 쓴 돈</h2></div>
+  <form id="tripExpForm" class="sheetform">
+    <div class="amtrow">
+      <input id="teAmt" class="amt bigamt" inputmode="decimal" placeholder="금액" required aria-label="금액">
+      <select id="teCur" class="cur" aria-label="통화"></select>
+    </div>
+    <input id="teTitle" placeholder="어디에 썼나요? (예: 저녁 라멘)" maxlength="40" required aria-label="내용">
+    <div><div class="fieldlbl">결제한 사람</div><select id="tePayer" style="width:100%" aria-label="결제한 사람"></select></div>
+    <div><div class="fieldlbl">나눌 사람 <button type="button" class="chip" id="tePickAll">전체 선택</button></div><div class="chips" id="tePicks"></div></div>
+    <label class="daterow"><span>날짜</span><input id="teDate" type="date"></label>
+    <button type="submit" class="full" id="teSubmit">추가하기</button>
+  </form>
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -769,7 +806,13 @@ const $ = id => document.getElementById(id);
 document.querySelectorAll('select.cur').forEach(sel => {
   for (const [code,label] of Object.entries(CURRENCIES)) sel.add(new Option(label, code));
 });
-for (const c of CATS) $('expCat').add(new Option(`${c.emoji} ${c.name}`, c.id));
+// 카테고리 선택 칩 (팝업 안)
+for (const c of CATS){
+  const lb = document.createElement('label'); lb.className = 'pick';
+  const r = document.createElement('input'); r.type = 'radio'; r.name = 'expCat'; r.value = c.id; r.checked = c.id === 'food';
+  const sp = document.createElement('span'); sp.textContent = `${c.emoji} ${c.name}`;
+  lb.append(r, sp); $('expCats').append(lb);
+}
 
 // ===== 렌더 =====
 function renderList(ul, items, withDate){
@@ -970,7 +1013,7 @@ $('fixedForm').onsubmit = e => {
   e.preventDefault();
   const amount = parseAmt($('fixedAmt').value); if (!amount) return;
   month().fixed.push({ id:uid(), name:$('fixedName').value.trim(), amount, cur:$('fixedCur').value });
-  $('fixedName').value=''; $('fixedAmt').value=''; $('fixedName').focus(); save(); render();
+  $('fixedName').value=''; $('fixedAmt').value=''; $('fixedSheet').close(); save(); render(); toast('고정비를 추가했어요');
 };
 
 const todayStr = () => { const d=new Date(); return `${ym(d)}-${String(d.getDate()).padStart(2,'0')}`; };
@@ -978,9 +1021,9 @@ $('expDate').value = todayStr();
 $('expForm').onsubmit = e => {
   e.preventDefault();
   const amount = parseAmt($('expAmt').value); if (!amount) return;
-  month().expenses.push({ id:uid(), date:$('expDate').value, cat:$('expCat').value, name:$('expName').value.trim(), amount, cur:$('expCur').value });
+  month().expenses.push({ id:uid(), date:$('expDate').value, cat:(document.querySelector('input[name=expCat]:checked') || {}).value || 'etc', name:$('expName').value.trim(), amount, cur:$('expCur').value });
   state.lastExpCur = $('expCur').value;
-  $('expName').value=''; $('expAmt').value=''; $('expName').focus(); save(); render();
+  $('expName').value=''; $('expAmt').value=''; $('expSheet').close(); save(); render(); toast('추가했어요');
 };
 if (state.lastExpCur) $('expCur').value = state.lastExpCur;
 
@@ -1590,7 +1633,7 @@ $('tripExpForm').onsubmit = async e => {
     paid_by: $('tePayer').value, split_among: among, spent_on: $('teDate').value || todayStr(), created_by: user.id });
   btn.disabled = false;
   if (error) return sbErr(error);
-  $('teTitle').value = ''; $('teAmt').value = ''; toast('추가했어요');
+  $('teTitle').value = ''; $('teAmt').value = ''; $('tripExpSheet').close(); toast('추가했어요');
   await loadTrip(trip.id); renderSplit();
 };
 // 내 몫을 개인 가계부(이번 달 '여행' 지출)에 넣기 — 다시 누르면 금액만 갱신
@@ -1661,6 +1704,19 @@ async function showDecoInfo(){
   $('decoInfo').textContent = data ? `(마지막 저장 ${new Date(data.updated_at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })})` : '';
 }
 $('openSettings').addEventListener('click', () => { showDecoInfo().catch(() => {}); });
+
+// ===== 입력 팝업 열기/닫기 =====
+document.querySelectorAll('[data-open]').forEach(btn => btn.addEventListener('click', () => {
+  const d = $(btn.dataset.open);
+  if (d.id === 'expSheet' && !$('expDate').value) $('expDate').value = todayStr();
+  if (d.id === 'tripExpSheet' && !$('teDate').value) $('teDate').value = todayStr();
+  d.showModal();
+  const amt = d.querySelector('.bigamt'); if (amt) setTimeout(() => amt.focus(), 50);   // 바로 금액 입력
+}));
+document.querySelectorAll('dialog.sheet').forEach(d => {
+  d.querySelectorAll('[data-close]').forEach(b => b.onclick = () => d.close());
+  d.addEventListener('click', e => { if (e.target === d) d.close(); });   // 바깥 어두운 곳 누르면 닫기
+});
 
 // ===== 두 손가락 확대 막기 (아이폰 Safari는 viewport 설정을 무시해서 직접 차단) =====
 document.addEventListener('gesturestart', e => e.preventDefault());
